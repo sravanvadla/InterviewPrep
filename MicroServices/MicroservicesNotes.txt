@@ -1,0 +1,372 @@
+What are microservices?
+
+Microservices is an approach where one big application is replaced with multiple small applications which are build around the business capabilities and independently deployable.
+
+How to build microservices?
+
+Traditional Approch includes building WAR or EAR file, deploy into webservers like Tomcat and run, use the application.
+If we have 200 microservices, this process will be tidious so Spring Boot eases this process.
+
+Why Spring Boot for microservices?
+Simplifies the development and deployment of the java application.
+
+Biggest Advanatages 
+
+Auto Configuration - Automatically configures embedded web server - Part of application itself - Gets rid of external Tomcat and run it.
+In-Built support of production ready featues - Spring Boot Actuator to check health, metrics and externalized configuration.
+Starter dependencies - Databases, dependencies
+Well suited for cloud native development - can be deployed in Docker, Kubernetes, AWS.
+
+Implementing REST Services:
+
+PUT - To replace the existing resource
+PATH - To update the specific fields
+DELETE - To remove the resource
+
+Must validate incoming input requests, must also handle the runtime and business exceptions.
+
+Documnet REST Api's using standards like Open API Specs, Swagger.
+
+Spring Web - Build wen, REST APIs, applications using Spring MVC. Uses Apache Tomcat as default embedded container.
+
+H2Database - Fast-In memory database
+
+Spring Data JPA - Persistence framework Hibernate
+
+Sping Boot Actuator - Several built-in end points - health, metrics
+
+Spring Dev Tools - Provides fast application restarts
+
+@SpringBootApplication - enables Auto configuration, component scan
+
+Dialect - It makes the application to follow the specific standards, rules of a specific database while creating queries.
+
+Below are Lombok annotations used to automatically generate constructors. Can be use on any POJO class.
+
+Annotation					Constructor generated
+@NoArgsConstructor			No arguments
+@AllArgsConstructor			All fields
+@RequiredArgsConstructor	Final and uninitialized @NonNull fields
+
+If field names matches the db column, then no need to use @Column annotations on the Entity field.
+Also Table annotation also no required if the class name is same as database table name.
+
+Different clients expects different responses. Suppose Customer needs customer details, account details, we use DTO Pattern.
+Entities represent the database. DTO represents the API contract. Reduces unnecessary network calls.
+
+For Gloabal Exception Handler:
+
+@ControllerAdvice + @ExceptionHandler to handle the exception globally.
+
+======== Annotations
+
+@RestController - It is used to expose the methods as REST APIs.  It can be also used as @Controller + @ResponseBody
+
+@ResponseBody - Used on the top of the method to build REST API.
+
+ResponseEntity<T> - Allow developers to send the response, body, status and headers on HTTP response.
+
+@ControllerAdvice - is used to mark the class as REST Controller Advice. 
+Inside we will use @ExceptionHandler, this can be used to handle the exceptions globally inside the application. 
+
+RequestEntity<T> - Allow developers to recieve the request body along with headers.
+
+@RequestHeader, @RequestBody - used to recieve the header and body individualy.
+
+Domain Driven Sizing - Since many of the modifications/enhancements depends upon the business needs, We can define the boundaries of the microservices that are closely alligned with Domain-Driven Design and the Business Capabilities.
+
+Bigger Monolithic Issues - Huge codebase, Complex to understand, small change need whole deployment, New Features takes time to implement, one module issue make the whole application down, tightly coupled, Slowed Development
+
+Falling back to Microservices - Mobile/Website -> API Gateway -> Entry into microservices + individual DB 
+
+Strangler Fig Pattern - It is software migration pattern where we gradually replace or refactor the legacy system with the new system.
+
+Used when:
+
+1) When you need to modernize a larger or complex legacy system.
+2) When the legacy system need to remain operational during the transaction to new system.
+
+Strangler Fig pattern facilitates the migration of monolith to microservices architecture by levaraging the Domain Driven Design(DDD) approach.
+The lagacy monolith is carefully analyzed, broken into distinct domains and services are re-written using newer technologies.
+
+Strangler Farcade is introduced to managed the traffic routing between the Legacy monolithic and the new microservice.
+This can be handle via API Gateway. Both services co-exist together during the phase.
+
+Identitication -> Transformation -> Co-Existence -> Elimination.
+
+=============================== Docker
+
+Challaenges - Deployment Portability Scalability for hundreds of Microservices.
+
+Solution : Containerize our microservies. Containers provide an isolated environment for running applications along with required run time dependencies. As different microservices has different requirements.
+
+Docker : An Opensource platform to build, package and run the applications as containers.
+
+What are containers and how they different from VMs?
+
+VMs - RAM and Storage is distributed among multiple servers. Restart VM will restart all. 
+Suppose we need to scale Account service, with VM approach install OS, software will take several minutes.
+By the time you scale up, the traffic may slow down, it is not simple and immeadiate process. So, need better approach.
+
+VM1
+Accounts Services
+
+Bin/libs
+
+Guest OS
+
+----Hypervisor--------
+-------Server------------
+
+--Container 1---Container 2
+---Container Engine (Docker)----
+-----Host OS---------
+--------------Server--------
+
+Containers are lightweight and share the Host OS. Creating ,destroying, restarting is fast.
+Solves portability problem using Docker images. The image can be deployed in another server.
+Don't need Guest OS, has Engine to manage.
+
+
+What are Containers & Docker?
+
+Container - A container is a loosely isolated environment that allows to build and run the software packages.
+			These software packages include code and all the dependencies to run the applications. (encapsulates)
+			We call these packages called the Container Image.
+
+Container Image - Packaged representation of the code and all the dependencies.
+
+Software Containerization - OS level vistualization and isolation technique.
+
+VMs - Virualize hardware resources
+Containers - Provide OS level isolation
+
+Docker - Platform that enables developers to automate the deployment, scaling and the management of applications using Containerization.
+
+Docker Image - Packaged, reusable blue print of our application.
+
+Container - Running instance of that image.
+
+Docker Registry - To maintain and pull the docker images when needed.
+
+What Exactly happens in Containerization?
+Eventhough the containers on the top of same OS, they will ensure isolaton between containers usingg
+1) NameSpaces - Linux namespace allows for the creation of isolated environment within the OS. Namespaces ensure that the container is only aware of the internal resources within specific namespace and interact with them.
+2) Control Groups - Cgroups provide Resource management and application capabilities for containers. They allow administrators to control and limit the resources that containers can consume.
+
+Docker flow:
+
+1) Instruction from Docker Client to Server to run the container.
+2) Docker Server finds the image in registry if not found locally.
+2) Docker Server pulls the image from the Registry into local.
+3) Docker Server creates a running container from the image.
+
+============Multiple ways to build container image.
+
+Dockerfile - accounts
+
+mvn clean package - clean the previous package. Rebuilds.
+
+Use Base Image - It will be having already some layers and we do some operations on it.
+
+docker build -t sravanvadla/accounts:s4 - 
+docker images -  to list the images
+docker run -p 8080:8080 sravanvadla/accounts:s4 - it will occupy the terminal for the application logs.
+
+first 8080 - host port 
+second 8080 - container port 
+It tell docker that If I get traffic at 8080 in local/localhost, route it to 8080 of container.
+
+We can run the same in detached mode.
+docker run -d -p 8080:8080 sravanvadla/accounts:s4
+
+Then to see logs - docker logs
+
+docker ps
+
+docker ps -a
+
+docker run
+docker start
+
+Running one more instance like - docker run -d -p 8081:8080 sravanvadla/accounts:s4
+
+What is port mapping or port forwarding ot port publishing?
+
+By default, containers are connected to isolated network with-in docker.
+To access the container from the local network, you need to configure port mapping explicitly.
+For instance, while we run the accounts application we give the port mapping as an argument in the docker run command: -p 8081:8080
+First value is External port, the second one is the container port.
+
+
+# start with base image containing Java runtime
+FROM eclipse-temurin:25-jre
+
+# Information around who maitains the imgae
+LABEL "org.opencontainers.image.authors"="sravanvadla.com"
+
+# Add the application jar to image
+COPY target/accounts-0.0.1-SNAPSHOT.jar accounts-0.0.1-SNAPSHOT.jar
+
+# Execute the application
+ENTRYPOINT ["java", "-jar", "accounts-0.0.1-SNAPSHOT.jar"]
+
+
+==========================================================================
+
+CONFIGURATIONS MANAGEMENT IN MICROSERVICES
+
+1) Seperation of CONFIGs/PROPERTIES from the microservices, so that the same Docker image can be deployed in multiple environments.
+2) Inject CONFIGs/Properties.
+
+Externalize the properties for every environment so that same artifact can be used across multiple environments.
+
+How configurations work in Spring Boot?
+
+How to READ properties in Spring Boot Apps?
+
+1)
+@Value("${property.name}")
+private String propertyValue;
+
+2)
+
+To read environment variables 
+
+@Autowired
+private Environment environment;
+
+3) Using Configuration PROPERTIES
+
+@ConfigurationProperties
+public class MyConfig
+{
+	private String property;
+}
+
+To read properties from yaml at once with a prefix?
+
+Create a record with the properties and prefix the record with @ConfigurationProperties(prefix = "accounts")
+In the Application level need to give @EnableConfigurationProperties(value = {AccountsContactInfoDto.class})
+
+Question : Created application.yml. Suppose we need different value for environment? We need Spring Boot Profiles.
+
+Profiles - Profiles are great tool for grouping configuration properties into so-called profiles(dev, qa, prod) allowing us to activate a bunch of configurations based on active-profile.
+
+Default properties are always active. (application.properties)
+
+We can create another profiles by creating property files like below,
+
+application-prod.yml -----> for prod profile
+application-qa.yml --------> for QA profile
+
+We can activate a specific profile using spring.profiles.active property like below,
+spring.profiles.active=prod
+
+Key point : Important point to consider is that once an application is build and packaged, it should not be modified. If any configuration changes are required, such as updating credentails or database handles, they shpuld be made externally. (Immutable application - Only configuration is changed)
+
+=========
+How to externalize configurations using command-line arguments?
+
+Approach 1:
+
+Spring Boot automatically converts command-line arguments into key/value pairs and adds them to Environment Object.
+Command-line arguments takes the highest precedence.
+
+java -jar accounts.jar --build.version="1.1" spring.profiles.active=prod
+
+Approach 2:
+
+using JVM System properties
+
+uses -D as prefix. => java -Dbuild.version="1.2" -jar accounts.jar
+
+Approach 3:
+
+Offer portability across different operating systems. Uses System.getenv(). Make use of relaxed binding.
+
+Windows:
+$env:BUILD_VERSION="1.3"; java -jar accounts.jar
+
+Linux based OS:
+BUILD_VERSION="1.3" java -jar accounts.jar
+
+====
+
+Drawbacks of Externalized Configurations using Spring Boot using command-line, JVM, Environement variables?
+1) Human errors possible 
+2) Versioning per releases and Auditing (Docker must not read your properties)
+3) Server admins can see db creds in environmental variables
+4) Suppose you run three instances of each accounts, cards, customers, running all the steps for all is hectic.
+5) Encryption
+6) Restarting for every container
+
+=========================================
+Spring Cloud Config:
+
+A centralized configuration server, Spring Cloud config provides server and client side support for externalized configuration in a distributed system. With Config Server you will be having the central place to manage external properties for applications across all environments.
+
+Centralized configuration revolves around two core elements:
+1) A data store designed to handle configuration data, ensuring durability, version management and potentical access control.
+2) A server that oversees the configuration data within the data store, faciltating its management and distribution to multiple applications.
+
+Microservices acts as Config Clients and load configuration during startup by connecting to Configuration Service.
+
+What is Spring Cloud?
+1) Spring Cloud config
+2) Service Registration and Discovery
+3) Load Balancing
+4) Routing and API Gateway
+5) Distributed Tracing
+6) Messaging and Event-Driven communication.
+
+
+======================
+
+
+@EnableConfigServer at the application level.
+
+In the application.yml
+server:
+	port:8071
+	
+=========================
+
+Circuit Breaker Pattern:
+
+I will give some relief to the failing service upto the configured time.
+
+Three different states:
+
+1) CLOSED - Accepts all the client requests. Allow all the traffic.
+
+If Failure rate above threshold,
+
+2) State will be made to OPEN, failing like fail fast.
+
+Upto 90 sec  Ciruit Breaker will move to HALF-OPEN.
+
+3) HALF-OPEN - Periodically checks whether the issue is resolved by allowing few requests.
+
+====================
+
+Why we need Service Discovery, Registration in the Microservices:
+
+1) How do services locate each other in the network?
+
+2) How do new service instance enter into the network?
+
+3) Load balancing, sharing info between microservice instances.
+
+Service Discovery - It involves tracking and storing information about all the service instances in the Service Registry.
+
+
+Client-Side service discovery:
+
+Getting the active microservices and hitting one of it using load balancing is made by client.
+
+Flow : 
+Client Applications -> Never worries about the IP details of microservice. Just invoke the service discovery layer.
+Service Discovery -> Actual service is looked up based upon the given logical name.
+Microservices -> Based on the IP address invoked, specific microservice will get called.
+
