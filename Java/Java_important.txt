@@ -1,0 +1,89 @@
+1. Question: What is the difference between == and equals() in Java?
+
+Junior Level Answer: == checks for reference equality, meaning it checks if both references point to the same object in memory. equals() checks for value equality, which can be overridden in a class to compare the values of the object’s fields.
+Mid-level Answer: While == checks for reference equality, equals() is typically overridden to compare the actual content of objects. For instance, two String objects with the same content will return true when using equals(), but false with == unless they reference the same object.
+Senior Level Answer: Beyond just comparing content, equals() should be consistent, reflexive, symmetric, transitive, and handle null appropriately. It’s essential to override hashCode() whenever equals() is overridden to maintain the general contract for the hashCode() method.
+
+2. Question: Explain Java's garbage collection process.
+
+Junior Level Answer: Garbage collection is a process by which Java automatically frees up memory by deleting objects that are no longer in use or referenced.
+Mid-level Answer: Java uses a generational garbage collection approach, separating objects into young and old generations. The young generation is collected frequently, while the old generation is collected less often. The garbage collector identifies unreachable objects and reclaims memory.
+Senior Level Answer: The garbage collection process in Java involves several algorithms, including Mark-and-Sweep, Stop-and-Copy, and Generational Collection. Tuning the garbage collector (like using G1 or CMS) is crucial for performance. Understanding how to minimize object creation and use weak references can also significantly impact GC performance.
+
+3. Question: What are the main principles of Object-Oriented Programming in Java?
+
+Junior Level Answer: The main principles are encapsulation, inheritance, polymorphism, and abstraction. Encapsulation protects data, inheritance allows class hierarchies, polymorphism enables method overriding and overloading, and abstraction hides implementation details.
+Mid-level Answer: Encapsulation ensures that object states are hidden and only accessible through methods. Inheritance promotes code reuse, while polymorphism allows objects to be treated as instances of their parent class. Abstraction allows defining abstract classes and interfaces to provide a blueprint for derived classes.
+Senior Level Answer: In addition to defining the principles, it's essential to discuss design patterns that leverage these principles, such as the Strategy pattern for polymorphism and Factory pattern for abstraction. A deep understanding of SOLID principles is also critical for designing robust OOP systems.
+
+4. Question: What is the purpose of the final keyword in Java?
+
+Junior Level Answer: The final keyword is used to declare constants. A final variable can only be assigned once, a final method cannot be overridden, and a final class cannot be subclassed.
+Mid-level Answer: The use of final helps in creating immutable objects, securing method implementations, and preventing inheritance, which can enhance performance and maintainability in large systems.
+Senior Level Answer: Using final can also lead to optimizations by the Java compiler. Additionally, when designing APIs, using final can be critical for ensuring that certain classes or methods are not modified, which is vital for maintaining consistency and integrity across frameworks.
+
+5. Question: What are Java Annotations, and how are they used?
+
+Junior Level Answer: Annotations provide metadata about a program and can be used to give instructions to the compiler or at runtime, like @Override to indicate a method is overriding a superclass method.
+Mid-level Answer: Annotations can be classified into built-in annotations like @Deprecated, @SuppressWarnings, and custom annotations that developers can define. They can also be retained at runtime for reflection or compile-time checks.
+Senior Level Answer: Beyond basic usage, understanding how to create and process custom annotations using reflection or frameworks like Spring can significantly enhance application capabilities. Utilizing annotations can lead to more readable and maintainable code by decoupling configuration from business logic.
+
+6. Question: Describe the Java Collections Framework.
+
+Junior Level Answer: The Java Collections Framework is a set of classes and interfaces for storing and manipulating groups of data, like lists, sets, and maps.
+Mid-level Answer: It includes core interfaces like List, Set, and Map, with implementations such as ArrayList, HashSet, and HashMap. Each collection type has its strengths, such as performance characteristics and ordering.
+Senior Level Answer: The framework also encompasses algorithms for sorting and searching. Understanding how to choose the right collection type based on requirements (e.g., thread safety with ConcurrentHashMap) and the impact of generics on type safety is crucial for performance and maintainability.
+
+7. Question: What is multithreading, and how is it implemented in Java?
+
+Junior Level Answer: Multithreading allows concurrent execution of two or more threads to maximize CPU usage. In Java, it can be implemented by extending the Thread class or implementing the Runnable interface.
+Mid-level Answer: The Executor framework provides a higher-level API for managing threads and thread pools. Thread synchronization can be achieved using synchronized blocks or locks to prevent concurrent modification issues.
+Senior Level Answer: Understanding concurrency utilities from java.util.concurrent (like CountDownLatch and Semaphore) is vital. Furthermore, knowledge of thread safety principles, deadlock prevention strategies, and performance implications of multithreading is essential for scalable applications.
+
+8. Question: Explain the difference between List, Set, and Map in Java.
+
+Junior Level Answer: List allows duplicate elements and maintains order, Set does not allow duplicates and does not guarantee order, while Map stores key-value pairs and allows unique keys with associated values.
+Mid-level Answer: List implementations like ArrayList and LinkedList have different performance characteristics, while Set implementations like HashSet and TreeSet offer different ways to handle uniqueness and ordering. Map implementations like HashMap and TreeMap allow efficient key-based access.
+Senior Level Answer: Understanding the underlying data structures (like hash tables for HashMap and red-black trees for TreeMap) is critical for performance optimization. Additionally, knowing when to use concurrent collections, like ConcurrentHashMap, can prevent issues in multi-threaded environments.
+
+9. Question: What is a Java Interface, and how is it different from an Abstract Class?
+
+Junior Level Answer: An interface defines a contract for classes to implement methods, while an abstract class can have both abstract and concrete methods. A class can implement multiple interfaces but can only extend one abstract class.
+Mid-level Answer: Interfaces are a way to achieve abstraction and multiple inheritance in Java, while abstract classes can maintain shared state. Starting with Java 8, interfaces can have default methods, which allows adding new methods without breaking existing implementations.
+Senior Level Answer: Understanding the implications of using interfaces over abstract classes in design patterns, like Strategy and Observer, is crucial. Additionally, knowing how to use functional interfaces and lambda expressions for cleaner code can enhance application flexibility.
+
+10. Question: What are Streams in Java 8, and how do they improve processing collections?
+
+Junior Level Answer: Streams provide a way to process sequences of elements (like collections) in a functional style, allowing operations like filtering and mapping.
+Mid-level Answer: Streams are lazy and can process data in parallel, improving performance. They support operations like map(), filter(), and reduce(), promoting concise and readable code.
+Senior Level Answer: Understanding the internal workings of streams, including short-circuiting operations and the impact of stateful vs. stateless operations, is important. Additionally, leveraging the benefits of parallel streams for large datasets while considering the trade-offs in thread management is crucial for performance tuning.
+
+11. Question: What is the difference between checked and unchecked exceptions in Java?
+
+Junior Level Answer: Checked exceptions are checked at compile-time, while unchecked exceptions are checked at runtime. You must handle checked exceptions using try-catch or declare them in the method signature.
+Mid-level Answer: Checked exceptions are subclasses of Exception but not of RuntimeException. Unchecked exceptions typically indicate programming errors, like NullPointerException or ArrayIndexOutOfBoundsException.
+Senior Level Answer: Understanding the implications of using checked vs. unchecked exceptions can affect API design and user experience. Discussing best practices, such as when to use custom exceptions or the rationale for unchecked exceptions in frameworks, can demonstrate deep knowledge.
+
+12. Question: How does Java handle memory management?
+
+Junior Level Answer: Java uses automatic garbage collection to manage memory, freeing up memory from objects that are no longer referenced.
+Mid-level Answer: Memory management in Java involves the heap for object storage and the stack for method execution. Understanding memory leaks and optimizing object lifetimes can help prevent performance issues.
+Senior Level Answer: Knowledge of different garbage collection algorithms (like G1 and ZGC), memory profiling tools, and how to optimize memory usage through proper object lifecycle management is essential for building efficient applications.
+
+13. Question: Explain the use of synchronized and volatile keywords in Java.
+
+Junior Level Answer: The synchronized keyword is used to prevent multiple threads from accessing a method or block of code simultaneously. The volatile keyword ensures that changes to a variable are visible to all threads.
+Mid-level Answer: synchronized can cause performance bottlenecks, so it's essential to minimize the scope of synchronized blocks. volatile does not guarantee atomicity, so it's suitable for flags but not for complex data structures.
+Senior Level Answer: Understanding the Java Memory Model and the implications of using synchronized vs. volatile is crucial for thread safety. Using advanced concurrency mechanisms like ReadWriteLock or AtomicReference can provide better performance in multithreaded applications.
+
+14. Question: What is the Java Memory Model (JMM)?
+
+Junior Level Answer: The Java Memory Model defines how threads interact through memory and what behaviors are allowed when accessing shared variables.
+Mid-level Answer: JMM ensures visibility of changes made by one thread to other threads and defines happens-before relationships, which help reason about concurrency and prevent data races.
+Senior Level Answer: A deep understanding of the JMM is critical for developing concurrent applications. Discussing the implications of memory barriers, atomic variables, and the impact of caching can illustrate expertise in ensuring thread safety and application correctness.
+
+15. Question: How do you implement a Singleton pattern in Java?
+
+Junior Level Answer: A Singleton pattern ensures that a class has only one instance. It can be implemented by making the constructor private and providing a static method to return the instance.
+Mid-level Answer: Implementing the Singleton pattern can involve lazy initialization or eager initialization. Using a synchronized method or a double-checked locking mechanism can ensure thread safety in a lazy initialization scenario.
+Senior Level Answer: Beyond basic implementation, understanding the pros and cons of various Singleton implementations (like Bill Pugh's method using static inner classes) is essential. Discussing when to use a Singleton versus dependency injection frameworks can showcase a deeper understanding of design principles.
