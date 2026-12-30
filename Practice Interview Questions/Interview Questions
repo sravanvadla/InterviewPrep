@@ -1,0 +1,494 @@
+1. can you please give a brief introduction up to yourself?
+2. equals and hash code contract.
+3. scenario: can 2 equal objects have a different hash code?
+4. it is possible that hash codes can be same, but the objects can be different, right? what is the consequence?
+5. tell us about how HashMap is internally implemented?
+6. only linked list or do we have any other data structure that is implemented in the newer versions?
+7. bean scopes in Spring?
+8. So how does your application know whether the request is coming from a same session or from a different session?
+9. Do you know about Object Provider?
+10. Can you write a for loop for 1,00,000 using int and Integer. is there any issue in between both the for loops?(unboxing happens 1 lakh times)
+11. Integer instantiation of new integers? Is this allowed now? using constructor
+12. String instantiation with new keyword. Is this allowed?
+13. why there is no primitive type for a string when there is a wrapper and primitive type for integer, boolean, and float, everything, but there is no primitive for string, why?
+14. talk about fail first and failsafe iterators. what collections use these?
+15. when an HTTP request comes to the service, how does it flow through the application?
+16. suppose I'm calling on endpoint.I have only one single endpoint. Let's suppose I'm building a report. You assume like in the UI, I'm building a report and the report contains various data.
+I'm building a report for vehicles.I'm building a report for Audi, I'm building a report for Benz, I'm building a report for some different cars. They belong to different classes
+I might be using a single Endpoint,but behind the scenes there are multiple classes, how do I call each class whenever, let's suppose in the UI I'm calling Audi? 
+so what is the approach will you do if I want to call multiple classes from a single endpoint?
+17. write a method overloading use one parameter. int and string and pass object type which methods get executed?
+18. example of predicate code.
+19. convert the above code to lambda expression.
+20. replace method call with method reference.
+21. What is supplier?
+22. Can you write a custom functional interface?
+23. What are generics?
+24. can you tell me the difference of list.of and a new array list?
+25. what are text blocks?
+26. collections interface is implementing the iterable interface and the map interface is not implementing the iterable interface. So what is the reason that it is not implementing it?
+27. Can you write a small code snippet for finding the substring index? input : "software engineer" target: "eng" output: 9
+28. followup:  dont use string substring method in above code.
+29. I have a bean declared with request scope. It is used in cron job. so what happens now? Like, will this occur on job run normally, or do you see any issues with the design?
+30. how are dependencies fetched in maven?
+31. how to add custom repository in pom?
+32. what is the default bean scope in Spring?
+33. inside my singleton bean, I included prototype bean. how does this work?
+34. I have an application deployed in multiple regions consuming same topic. how these applications must be configured so that all messages are read accross all consumers.
+35. if one instance is down for 2-3 days, from where the meesages are read after application is up?
+36. if application is down for few months. will all messages are read or some messages are lost?
+
+==========
+
+Persistent Interview Questions:
+
+A simple practice routine:
+
+1. What is the difference between an enum singleton and a static singleton?
+2. When would WeakHashMap be useful?
+3. How would you make a singleton safe under serialization and reflection?
+4. How does PriorityQueue work internally?
+5. How does LinkedHashMap maintain insertion or access order?
+
+Now explain this one with a real production example:
+6. Error rate increases only after cache expiry. What stampede pattern could be occurring?
+
+📌 The interviewer may start with one question and keep drilling deeper. Practice the follow-up, not just the first answer.
+
+1. Your Java application suddenly starts throwing OutOfMemoryError. How will you debug it?
+2. You see high CPU usage but low traffic. What could be the reason?
+3. A thread is stuck in BLOCKED state. How will you identify and fix it?
+4. Your application slows down after running for a few hours. What will you check?
+5. You are facing frequent GC pauses. How will you optimize it?
+6. A HashMap is causing performance issues under heavy load. Why?
+7. Multiple threads are updating shared data incorrectly. How will you fix it?
+8. Your API works fine locally but fails in production. What will you investigate?
+9. You suspect a memory leak. How will you confirm it?
+10. A service becomes unresponsive randomly. What could be happening?
+11. You see deadlock in your system. How will you detect and resolve it?
+12. Your logs show inconsistent behavior across requests. Why?
+13. Your application crashes without any clear error. How will you debug it?
+14. A database call is slowing down your Java service. How will you optimize it?
+15. Your thread pool gets exhausted under load. What's your approach?
+16. You need to handle high concurrency safely. What will you use?
+17. Your system processes duplicate requests. How will you handle it?
+18. A cache is giving stale data. How will you fix it?
+19. Your application is not scaling even after adding instances. Why?
+20. You need to trace a request across multiple layers. How will you do it?
+
+==========================================================
+
+If you have a Java interview coming up, only revise these Advanced Java questions.
+
+Don’t waste hours revising everything.
+
+Make sure you can explain these:
+
+1. How does `HashMap` work internally in Java 8+?
+
+2. What happens when two keys have the same hash code?
+
+3. How does `ConcurrentHashMap` achieve thread safety?
+
+4. What is the difference between `volatile`, `synchronized`, and `AtomicInteger`?
+
+5. How does the Java Memory Model work?
+
+6. What happens when an object becomes eligible for Garbage Collection?
+
+7. What causes `OutOfMemoryError` vs `StackOverflowError`?
+
+8. How does the JVM ClassLoader work?
+
+9. What is the difference between `String`, `StringBuilder`, and `StringBuffer`?
+
+10. How would you identify and fix a memory leak in Java?
+
+11. What problems can `ThreadLocal` cause in a thread pool?
+
+12. How does `CompletableFuture` work internally?
+
+13. What is ForkJoinPool and how does work-stealing work?
+
+14. How would you detect and troubleshoot a deadlock?
+
+15. What happens when you create too many threads in a Java application?
+
+16. What are Weak, Soft, and Phantom References?
+
+17. What is false sharing and how can it affect performance?
+
+18. How would you investigate high GC pauses in production?
+
+19. What happens internally when a Java thread calls `wait()`?
+
+20. How would you troubleshoot high thread contention in a Java application?
+
+I am hiring you as a backend engineer if you can answer 16 of these 20.
+
+This is the round after LeetCode at any product company or bank.
+
+𝗖𝗢𝗥𝗘 𝗝𝗔𝗩𝗔:
+ 1. A HashMap key's hashCode changes after insertion. What does get() return for that key?
+ 2. Double-checked locking singleton, no volatile. What can the second thread see?
+ 3. ThreadLocal inside a thread pool. Where is the leak, and what one line stops it?
+ 4. Two threads increment a shared long, no synchronized, no atomic. Two different reasons the result is wrong.
+ 5. 30 GB heap, 10 ms pause budget. G1 or ZGC, and why?
+
+𝗦𝗣𝗥𝗜𝗡𝗚:
+ 6. @ Transactional on a private method. What actually happens?
+ 7. A @ Transactional method calls a REQUIRES_NEW method in the same class. How many transactions run?
+ 8. Two beans need each other through constructor injection. What does Spring Boot 3 do at startup?
+ 9. 500 outbound HTTP calls a second. RestTemplate or WebClient, and what breaks with the other?
+10. A checked exception is thrown inside a @ Transactional method. Does it roll back?
+
+𝗞𝗔𝗙𝗞𝗔:
+ 11. Consumer processes a message, crashes before committing the offset. What does the next consumer see?
+ 12. You add partitions to a live topic. What happens to per-key ordering?
+ 13. Producer retries after a timeout and the message lands twice. Which setting stops that?
+
+𝗗𝗔𝗧𝗔𝗕𝗔𝗦𝗘 𝗔𝗡𝗗 𝗝𝗣𝗔:
+ 14. 200 orders on a page, 201 queries in the log. Name it, give two fixes.
+ 15. Two transactions read one row, both update it, one update vanishes. What prevents it?
+ 16. Index on (status, created_at). The query filters on created_at only. Does it help?
+ 17. Hibernate second-level cache, two app instances. Why does instance B serve stale data?
+
+𝗦𝗬𝗦𝗧𝗘𝗠 𝗗𝗘𝗦𝗜𝗚𝗡:
+ 18. Rate limiter for a public API on 40 servers. Where does the counter live, and where is the race?
+ 19. A client retries a payment call after a timeout. How do you guarantee one charge?
+ 20. Notification service, email plus SMS plus push. SMS provider dies for 20 minutes. What happens to email and push?
+
+
+==================
+
+
+Sharing the questions from my first technical interview round at EY. These are based on my interview experience and may be useful for others preparing for similar roles.
+
+Java
+
+1. Difference between HashMap and ConcurrentHashMap.
+2. Explain Java Memory Management and different JVM memory areas.
+3. What is the PC Register?
+4. Explain String Pool vs Heap memory.
+5. What happens when we use new String("hello") if "hello" already exists in the String Pool?
+6. Difference between == and .equals() for String.
+7. Difference between ExecutorService and CompletableFuture.
+8. Does CompletableFuture create its own thread pool? Which pool does it use by default?
+
+System Design / Microservices
+9. Design a fund transfer system capable of handling millions of transactions.
+10. What happens if Account A is debited but Account B’s credit fails?
+11. How would you prevent duplicate transactions if the user clicks multiple times?
+12. How would you ensure transactions for an account are processed in order?
+13. How would Kafka partitions help with ordering?
+14. Which design would you use to avoid duplicate transactions and ensure correct processing?
+15. Explain how the Saga pattern can be used for fund transfer.
+16. Explain the architecture/flow of a Saga-based fund transfer system.
+17. Which database would you choose and why?
+18. How do microservices communicate with each other?
+19. When would you use REST vs Kafka?
+20. How would you handle cascading failures in microservices?
+21. How would you process 1 lakh messages/second in Kafka?
+
+Spring
+22. Explain the flow of Spring MVC from request to response.
+23. What is the N+1 problem in Hibernate/JPA and how would you solve it?
+
+Security
+24. Difference/relationship between OAuth 2.0, JWT and OpenID Connect.
+25. Explain JWT structure and JWT authentication/validation flow.
+
+AWS
+26. Difference between EC2, ECS and Lambda.
+27. How do you monitor applications in AWS?
+28. Have you deployed microservices on AWS? Explain the deployment flow.
+
+Database & Troubleshooting
+29. How would you identify and resolve a database bottleneck?
+30. How would you debug a 401 Unauthorized error?
+31. How would you debug a 404 Not Found error?
+
+Coding Question
+32. Given a list of account transactions such as A:+100, B:+200, A:-50, C:+300, B:-100, A:+150, calculate the final balance for each account.
+
+* Explain the approach/logic.
+* Write the code.
+* What is the time complexity?
+* What is the space complexity?
+* Can you solve it using Java 8 features such as Map.merge()?
+
+==========================================================================================================
+Levels. fyi, 2026.
+
+Adobe does not follow a pure LeetCode-style interview loop. It places strong emphasis on fundamentals, with candidates progressing only after clearing the previous round.
+
+Here are the kinds of questions candidates report:
+
+𝗖𝗢𝗥𝗘 𝗝𝗔𝗩𝗔/𝗙𝗨𝗡𝗗𝗔𝗠𝗘𝗡𝗧𝗔𝗟𝗦
+1. Exception hierarchy. Checked vs unchecked exceptions.
+2. ConcurrentHashMap internals and implementation.
+3. JVM internals and garbage collection.
+4. Process vs thread. Context-switching overhead.
+5. OOP principles, and their practical application.
+6. How a HashMap resizes internally.
+
+𝗗𝗦𝗔/𝗖𝗢𝗗𝗜𝗡𝗚
+1. Find the median from a stream of integers.
+2. Implement an LRU cache.
+3. Best time to buy and sell stock.
+4. A backtracking problem with constraint handling.
+5. Decode a nested encoded string.
+6. Minimise an array sum after K ceil divisions.
+7. Given two schedulers and job durations, find the minimum completion time.
+8. Now introduce job dependencies. Design the solution.
+
+𝗦𝗬𝗦𝗧𝗘𝗠 𝗗𝗘𝗦𝗜𝗚𝗡
+1. Scaling, load balancers, and CAP theorem.
+2. SQL vs NoSQL, and the appropriate choice for the use case.
+3. Database locking, atomicity, and isolation levels.
+4. Normalisation, and when to deliberately denormalise.
+5. Design a Notification Service supporting SMS, WhatsApp, and push.
+6. Design a Configuration Management Service.
+
+𝗗𝗔𝗧𝗔𝗕𝗔𝗦𝗘/𝗢𝗦
+1. Indexing. When can an index become a performance bottleneck?
+2. Transaction isolation in real-world scenarios.
+3. Concurrency, locks, and synchronisation primitives.
+
+Many of these rounds focus on pseudocode and problem-solving approach rather than a fully optimised implementation. The emphasis is on how you reason through the problem, not whether you solve it perfectly on the first attempt.
+
+Notice what Adobe evaluates: not whether you memorised a pattern, but whether you understand and can explain what runs underneath it.
+
+𝗞𝗲𝗲𝗽𝗶𝗻𝗴 𝘁𝗵𝗶𝘀 𝗶𝗻 𝗺𝗶𝗻𝗱, 𝗜 𝘄𝗲𝗻𝘁 𝗱𝗲𝗲𝗽 𝗮𝗻𝗱 𝗱𝗼𝗰𝘂𝗺𝗲𝗻𝘁𝗲𝗱 𝗲𝘃𝗲𝗿𝘆𝘁𝗵𝗶𝗻𝗴 𝗶𝗻𝘁𝗼 𝗮 𝗝𝗮𝘃𝗮 𝗕𝗮𝗰𝗸𝗲𝗻𝗱 𝗗𝗲𝘃𝗲𝗹𝗼𝗽𝗲𝗿 𝗚𝘂𝗶𝗱𝗲.
+
+===
+
+
+𝐅𝐫𝐞𝐬𝐡𝐞𝐫 / 𝐒𝐃𝐄-𝟏 𝐋𝐞𝐯𝐞𝐥 𝐒𝐲𝐬𝐭𝐞𝐦 𝐃𝐞𝐬𝐢𝐠𝐧
+1. Design a URL shortening service.
+2. Design a basic notification system (email/SMS/push).
+3. Design a simple pastebin/text-sharing service.
+4. Design a rate limiter.
+5. Design a basic library management system.
+6. Design a simple polling/voting app.
+7. Design a parking lot management system.
+8. Design a basic hotel booking system.
+9. Design a simple job scheduler.
+10. Design a basic expense-sharing app (Splitwise).
+11. Design a simple in-memory key-value store.
+12. Design a basic online quiz platform.
+
+𝐒𝐃𝐄-𝟐 / 𝐌𝐢𝐝 𝐋𝐞𝐯𝐞𝐥 𝐒𝐲𝐬𝐭𝐞𝐦 𝐃𝐞𝐬𝐢𝐠𝐧
+1. Design a scalable food delivery system like Swiggy.
+2. Design a ride-sharing system like Uber.
+3. Design a distributed cache like Memcached.
+4. Design a real-time chat application like Slack.
+5. Design a content delivery network (CDN) like Cloudflare.
+6. Design a payment gateway/transaction processing system.
+7. Design a ticket booking system with seat locking (BookMyShow-style).
+8. Design an inventory management system for e-commerce.
+9. Design a rate-limited API gateway.
+10. Design a job queue/task processing system like Celery.
+11. Design a scalable logging and monitoring system.
+12. Design a collaborative document editing system like Google Docs.
+
+𝐒𝐃𝐄-𝟑 / 𝐒𝐞𝐧𝐢𝐨𝐫 𝐋𝐞𝐯𝐞𝐥 𝐒𝐲𝐬𝐭𝐞𝐦 𝐃𝐞𝐬𝐢𝐠𝐧
+1. Design a distributed messaging system like WhatsApp/Kafka.
+2. Design a globally distributed database with multi-region replication.
+3. Design a search engine's indexing pipeline like Google/Elasticsearch.
+4. Design a fraud detection system for real-time transactions.
+5. Design a video streaming platform like YouTube/Netflix.
+6. Design a distributed file storage system like HDFS/S3.
+7. Design a recommendation engine at Instagram/Netflix scale.
+8. Design a distributed rate limiter across multiple data centers.
+9. Design an ad-serving system with real-time bidding.
+10. Design a highly available leader-election/consensus system.
+11. Design a global CDN with edge caching and cache invalidation.
+12. Design a distributed transaction system with eventual consistency guarantees.
+
+Learn and solve these, and you'll be fully prepared for your next System Design interviews.
+
+
+==============================
+
+ Java Interview Questions I Was Asked (Optum) 🚀
+
+1. How does intern() work with the String pool? What's the memory-level difference between new String("abc") and "abc"?
+2. How would you implement immutability in Java? Why is String immutable — explain the internal reasoning.
+3. How is memory allocated for static, final, and static final variables in the JVM?
+4. How does the diamond problem get resolved in Java through default methods in interfaces?
+5. Why aren't multiple abstract methods allowed in functional interfaces? 
+6. What performance issues can autoboxing/unboxing cause in production?
+7. How does the var keyword (Java 10) resolve type inference internally at compile time?
+8. What is the correct use case for the Optional class, and how is it commonly misused?
+9. How does the Reflection API work in Java, and what are its performance trade-offs?
+10. Give a real production example where the Liskov Substitution Principle was violated.
+11. Describe a scenario where using inheritance instead of composition broke the design.
+12. How did the internal structure of HashMap change after Java 8 (treeify threshold, red-black tree)?
+13. How does ConcurrentHashMap internally handle locking (segment locking vs CAS)?
+14. What is the performance impact during HashMap resize/rehashing, and how can it be avoided?
+15. When should CopyOnWriteArrayList be used, and what is its memory overhead?
+16. What is the use case for WeakHashMap and IdentityHashMap?
+17. Explain the difference between ForkJoinPool and a normal ExecutorService in the context of work-stealing.
+18. How does ThreadLocal create a memory leak, and how do you avoid it?
+19. Explain the practical difference between thenApply(), thenCompose(), and thenCombine() in CompletableFuture.
+20. Explain the use case for Semaphore in the context of connection pooling.
+21. What is the happens-before relationship in the Java Memory Model?
+22. How does exception chaining (cause) help with debugging in production?
+23. Explain all phases of the Spring Bean lifecycle, up to BeanPostProcessor.
+24. How does Spring resolve circular dependencies, and when does it fail?
+25. How does the Spring Security filter chain internally process a request?
+26. How do you use Spring Boot Actuator for production monitoring?
+27. Explain how the G1 Garbage Collector works and why it's better than CMS for high-heap applications.
+28. What is the Hibernate N+1 query problem, and how do you detect/fix it in production?
+29. How do you detect a memory leak in the JVM (through heap dump analysis tools)?
+
+==========================
+
+📌 Pattern 1: Sliding Window (real-world use: rate limiters, monitoring dashboards)
+ 📔 1. Longest Substring Without Repeating Characters→ https://lnkd.in/gZQrJX7e
+📔 2. Minimum Window Substring→ https://lnkd.in/gvjTt8tH
+📔 3. Longest Repeating Character Replacement→ https://lnkd.in/gmZR4akn
+📔 4. Sliding Window Maximum→ https://lnkd.in/gqsHsNx9
+
+📌 Pattern 2: HashMap + Two Pointers (real-world use: dedup, O(1) lookups, cache keys)
+ 📔 5. Two Sum→ https://lnkd.in/g68nphA3
+📔 6. Group Anagrams→ https://lnkd.in/gwuHRHBf
+📔 7. Longest Consecutive Sequence→ https://lnkd.in/gfwT5pQc
+📔 8. Subarray Sum Equals K→ https://lnkd.in/gvEXduNp
+
+📌 Pattern 3: Heap / Top-K (real-world use: leaderboards, p99 tracking, scheduling)
+ 📔 9. Kth Largest Element in an Array→ https://lnkd.in/gDtuv7ZT
+📔 10. Top K Frequent Elements→ https://lnkd.in/gNQiRms2
+📔 11. Find Median from Data Stream→ https://lnkd.in/gjAHQtx3
+📔 12. Meeting Rooms II→ https://lnkd.in/g65FhYAh
+
+📌 Pattern 4: Graph BFS/DFS (real-world use: service graphs, build pipelines)
+ 📔 13. Number of Islands→ https://lnkd.in/gecY3wat
+📔 14. Course Schedule→ https://lnkd.in/gDDRWKYj
+📔 15. Alien Dictionary→ https://lnkd.in/gvvNWAn7
+📔 16. Rotting Oranges→ https://lnkd.in/gSTytjhc
+📔 17. Word Ladder→ https://lnkd.in/g28iSMMk
+
+📌 Pattern 5: Trees (serialization, config trees, indexes)
+ 📔 18. Binary Tree Level Order Traversal→ https://lnkd.in/g4tUyB5v
+📔 19. Lowest Common Ancestor of a Binary Tree→ https://lnkd.in/g3Cr7iJX
+📔 20. Serialize and Deserialize Binary Tree→ https://lnkd.in/gkJcY6Dq
+
+📌 Pattern 6: Design (literally what you'd ship in prod)
+ 📔 21. LRU Cache → https://lnkd.in/gwzi9dhJ
+📔 22. LFU Cache → https://lnkd.in/gKKM4bW3
+📔 23. Insert Delete GetRandom O(1) → https://lnkd.in/g44NwmMs
+📔 24. Design Twitter → https://lnkd.in/giteurqU
+📔 25. Implement Trie → https://lnkd.in/gSXj9zuj
+📔 26. Design Add and Search Words → https://lnkd.in/gQ9YJ8FC
+
+📌 Pattern 7: Dynamic Programming (real-world use: rare in backend, covers most DP asks)
+ 📔 27. Coin Change
+ 📔 28. Longest Increasing Subsequence 
+ 📔 29. Longest Common Subsequence
+ 📔 30. Maximum Subarray
+ 
+ ================================================
+ 
+ 🔥#MasterCard 💳 Asked Interview Questions in Technical Round (September, 2026)👇
+
+✅All The Answer of below Questions is available in this Kit - https://lnkd.in/dW_5jZie
+1.     What is a race condition and when does it occur?
+2.     What is the solution to prevent race conditions?
+3.     What is the difference between putIfAbsent and computeIfAbsent in ConcurrentHashMap?
+4.     If two methods are synchronized but we still get a race condition, why does that happen?
+5.     Why can a race condition still occur if two methods are synchronized, and how would I investigate that?
+6.     In which scenario would I use a big HashMap?
+7.     Is there any possibility of getting a deadlock situation in HashMap?
+8.     Is there any possibility of getting a deadlock situation in HashMap?
+9.     Does ConcurrentHashMap allow null values?
+10. Why does ConcurrentHashMap not allow null keys or null values?
+11. How to investigate an application that normally responds in 100 ms but is now taking 4-5 seconds?
+12. How to investigate an API that is responding slowly, including checking the database side and indexes?
+13. What issues arise when a HashMap is shared by multiple threads in production, even if it works fine in testing?
+14. Why would requests time out in an application using a shared HashMap across multiple threads, even though the application itself is not crashing?
+15. Why are all requests in the application timing out with exceptions, even though the application is running on a server?
+16. In which scenarios will you get concurrency issues?
+17. What branching strategies are available in GitHub and how can you configure branch protection rules?
+18. What databases have you worked with? How does PostgreSQL handle MVCC differently from MySQL?
+19. Do you know what is cascade type as well as orphan removal?
+20. Have you used any locking mechanism in your code? Like database level locking?
+
+
+=========================================================
+
+
+One Java question can decide a 40 LPA offer in 2026.
+
+"Why are you still using reactive when virtual threads exist?"
+
+Most candidates respond that virtual threads have replaced reactive.
+→ That is the wrong answer. The interview round effectively ends there.
+→ Java 21 introduced virtual threads. You write standard blocking code and handle thousands of concurrent requests, with no callbacks.
+→ So when the interviewer pushes back: if virtual threads do that, why does reactive still exist?
+→ Because virtual threads have no built-in backpressure.
+
+A fast producer can overwhelm a slow consumer, and work keeps getting spawned until the system crashes. Reactive regulates that flow. Virtual threads cannot.
+
+So the answer that gets you the offer:
+→ Use virtual threads for standard request handling. Use reactive only when you need backpressure or streaming.
+→ And on Java 21, a synchronized block pins the carrier thread and negates the core benefit. Java 24 fixed this. Most organizations still run 21.
+
+This is what senior interviews look like in 2026, not LeetCode.
+
+===========================================
+
+Kafka Interview Series — Part 2/10
+
+🔥 Kafka Consumer Groups — How does Kafka achieve parallel processing?
+One of the most common Kafka interview questions for experienced developers:
+“How does Kafka distribute messages among consumers?”
+The answer starts with Consumer Groups.
+📌 What is a Consumer Group?
+A Consumer Group is a group of consumers that work together to consume messages from Kafka topics.
+The key rule:
+👉 Within a consumer group, one partition is assigned to only one consumer at a time.
+🧩 Example
+Suppose we have:
+Topic → 6 Partitions
+Consumer Group → 3 Consumers
+Kafka can distribute them like:
+Partition 0 ──> Consumer 1 Partition 1 ──> Consumer 1  Partition 2 ──> Consumer 2 Partition 3 ──> Consumer 2  Partition 4 ──> Consumer 3 Partition 5 ──> Consumer 3 
+So all 3 consumers can process messages in parallel.
+❓ What if we have more consumers?
+6 Partitions + 8 Consumers
+Only 6 consumers can actively consume.
+6 Partitions      ↓ 6 Active Consumers      ↓ 2 Consumers → IDLE 
+Because one partition cannot be actively consumed by two consumers from the same consumer group at the same time.
+🔄 What happens when a consumer crashes?
+Suppose:
+P0 → C1 P1 → C1 P2 → C2 P3 → C2 P4 → C3 P5 → C3 
+If C2 crashes, Kafka detects that the consumer has left the group.
+A rebalance occurs.
+The partitions previously assigned to C2 are reassigned to the remaining consumers.
+This allows the consumer group to continue processing.
+⚠️ What is Consumer Rebalancing?
+Rebalancing happens when the membership or partition assignment of a consumer group changes.
+For example:
+➕ Consumer joins
+➖ Consumer leaves
+💥 Consumer crashes
+➕ Partitions are added
+Kafka redistributes partitions among consumers.
+💡 Important Production Point
+Rebalancing is necessary for fault tolerance, but frequent rebalancing can temporarily affect consumption and increase Consumer Lag.
+So if you see continuously increasing lag, don't only look at consumer count.
+Also investigate:
+Lag → Partition distribution → Processing time → Rebalances → DB/API latency
+🎯 Interview Question
+Q: Topic has 10 partitions and Consumer Group has 4 consumers. How many consumers can process messages simultaneously?
+👉 4 consumers
+Because there are more partitions than consumers.
+Now:
+10 partitions + 15 consumers?
+👉 10 consumers active + 5 idle
+⭐ Key Takeaway
+Partitions provide parallelism.
+Consumer Groups provide scalable consumption.
+Rebalancing provides fault tolerance.
