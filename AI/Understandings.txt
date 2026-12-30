@@ -1,0 +1,81 @@
+tiktoken python package 
+
+Tokenization - breaking into smaller parts - Embedding is the representation of them.
+
+
+
+Embedding is array of 4 numbers, it is 4D
+
+if need LLM good at telugu, i need to pick the model that is trained well with the dataset.
+
+Embedding - It is the actual representation of the part as numbers.
+
+WordToVector algorithm/model
+
+Bias - Tomato is vegetable but as per science it is fruit.
+
+We can do some mathematical operations on Embeddings
+
+Same input for same model, gives same output unless output changes.
+
+The sky is  -> LLM -> The sky is blue, .. sometimes The sky is clear. We can make it consistent using temperature concept.
+
+Encoding vs Embedding 
+
+Encoding -> Convert something into numerical and that can be decoded again(only the word).
+Embedding -> It is about group of words which is placed in multiple dimensions(Information of the word).
+
+To run the LLM locally - Olama
+
+Bigger model - more compute is needed.
+
+Chatgpt is a UI product baked with LLM inside. Use API platform for using different temperatures.
+
+=========
+
+LLM focus on NLP, how to process natural language so that computer can understand.
+
+Word -> Number, if data bias is small, too many will get added. One hot encoding is decent but not better.
+So how to represent NLP data, then we got Embeddings. One popular model is Word2Vec.
+
+Transformer Architecture:
+
+Feed-Forward is the place where the weights and bias get calculated and run multiple times.
+
+Feed-forward => Simple representation of Deep Learning Neural Network.
+
+Attention => Suppose translating English to german. Every word looks at its previos and next word during translation.
+It translates all the sentence at a time. Captures long range dependencies.
+This Multi-Head Attention is the layer before Feed Forward. Self Attention Matrix is calculated at one go before making into Feed Forward.
+
+If we observe we define the words in numbers in Self Attention matrix but we are not respresenting the position.
+So comes Positional Embedding. Both are different.
+
+Positional Encoding:
+1. Transformers process tokens in parallel, unlike RNNs, which process sequentially.
+2. Without positional encoding, the model would treat sequence like "The cat sat" the same as "Sat the cat", as the order of tokens
+ would have no influence.
+ 
+
+Positional Embedding must be consistent across all the languages.
+
+
+Input Embedding -> Position Embdedding -> 
+
+OpenAI, Claude, everyone has own embedding models.
+
+
+
+If the sentence is too big, large parahs - you loose context of previous word. The hidden state becomes smaller and smaller.
+1) 
+
+Any Feed-Forward needs to have an input. Most important input is attention, how text has been represented?
+
+
+
+
+When the Model is ready, we have weights and the biases.
+
+Create deep learning laywer
+
+How to build LLM from scratch.
