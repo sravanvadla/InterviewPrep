@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Java Multithreading Cheat Sheet</title>
+<style>
+  @page { size: A4; margin: 12mm 10mm 14mm; }
+  :root{
+    --navy:#0a1929; --gold:#f5a623;
+    --green:#2e7d32; --green-bg:#eaf6ea;
+    --blue:#1565c0; --blue-bg:#e8f1fb;
+    --orange:#e65100; --orange-bg:#fff2e6;
+    --purple:#6a1b9a; --purple-bg:#f3e8fb;
+    --magenta:#ad1457; --magenta-bg:#fbe8f1;
+    --teal:#00695c; --teal-bg:#e3f6f3;
+    --red:#c62828; --red-bg:#fdeaea;
+    --ink:#1c1c1c;
+  }
+  *{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  body{margin:0; background:#fff; color:var(--ink); font-family:'Segoe UI', Arial, sans-serif; font-size:9.6px;}
+  header{background:var(--navy); color:#fff; padding:10px 14px 8px; text-align:center;}
+  header h1{margin:0; font-size:19px; letter-spacing:.02em;}
+  header p{margin:3px 0 0; color:var(--gold); font-weight:700; letter-spacing:.05em; font-size:9.5px;}
+  .wrap{padding:8px 10px 4px;}
+  .row{display:flex; gap:7px; margin-bottom:7px;}
+  .row > .box{flex:1 1 0; min-width:0;}
+  .box{border:1.6px solid; border-radius:7px; padding:7px 8px; background:#fff; page-break-inside:avoid;}
+  .box h3{margin:0 0 3px; font-size:9.6px;}
+  .box h4{margin:4px 0 2px; font-size:8.8px;}
+  .box p, .box li{font-size:8.4px; line-height:1.32; margin:2px 0;}
+  .box ul{margin:2px 0; padding-left:11px;}
+  .tag{font-weight:400; font-size:7.8px; color:#555;}
+  .c-green{border-color:var(--green); background:var(--green-bg);} .c-green h3,.c-green h4{color:var(--green);}
+  .c-blue{border-color:var(--blue); background:var(--blue-bg);} .c-blue h3,.c-blue h4{color:var(--blue);}
+  .c-orange{border-color:var(--orange); background:var(--orange-bg);} .c-orange h3,.c-orange h4{color:var(--orange);}
+  .c-purple{border-color:var(--purple); background:var(--purple-bg);} .c-purple h3,.c-purple h4{color:var(--purple);}
+  .c-magenta{border-color:var(--magenta); background:var(--magenta-bg);} .c-magenta h3,.c-magenta h4{color:var(--magenta);}
+  .c-teal{border-color:var(--teal); background:var(--teal-bg);} .c-teal h3,.c-teal h4{color:var(--teal);}
+  .c-red{border-color:var(--red); background:var(--red-bg);} .c-red h3,.c-red h4{color:var(--red);}
+  .c-navy{border-color:var(--navy); background:#eef1f4;} .c-navy h3,.c-navy h4{color:var(--navy);}
+  .checklist{list-style:none; margin:2px 0; padding:0;}
+  .checklist li{padding-left:11px; position:relative; margin:1px 0;}
+  .checklist li::before{content:"✓"; position:absolute; left:0; color:var(--green); font-weight:700;}
+  .diagram{background:#fff; border:1px dashed #bbb; border-radius:5px; padding:4px; margin:3px 0;}
+  .flexrow{display:flex; gap:4px; align-items:center; flex-wrap:wrap; justify-content:center;}
+  .node{border:1.2px solid #888; border-radius:5px; padding:2px 5px; background:#fafafa; font-size:7.6px; text-align:center; white-space:nowrap;}
+  .arrow{font-size:9px; color:#666;}
+  table.mini{width:100%; border-collapse:collapse; font-size:7.8px; margin:3px 0;}
+  table.mini th, table.mini td{border:1px solid #ccc; padding:2px 3px; text-align:left; vertical-align:top;}
+  table.mini th{background:#f0f0f0;}
+  code, .code{font-family:'Consolas', monospace; font-size:7.8px; background:#f0f0f0; padding:0 2px; border-radius:2px;}
+  pre{font-family:'Consolas', monospace; font-size:7.4px; margin:3px 0; white-space:pre-wrap; background:#f6f6f6; border:1px solid #ddd; padding:3px 5px; border-radius:4px;}
+  .badge-row{display:flex; gap:3px; flex-wrap:wrap; margin:2px 0;}
+  .badge{border-radius:10px; padding:1.5px 6px; font-size:7.4px; font-weight:700; color:#fff;}
+  .b-green{background:var(--green);} .b-blue{background:var(--blue);} .b-orange{background:var(--orange);}
+  .b-purple{background:var(--purple);} .b-magenta{background:var(--magenta);} .b-teal{background:var(--teal);}
+  .steps{list-style:none; margin:2px 0; padding:0; counter-reset:s;}
+  .steps li{counter-increment:s; padding:2px 0 2px 14px; position:relative; font-size:8.2px;}
+  .steps li::before{content:counter(s); position:absolute; left:0; top:2px; width:10px; height:10px; border-radius:50%;
+    background:var(--navy); color:#fff; font-size:6.6px; display:flex; align-items:center; justify-content:center;}
+  .section-title{background:var(--navy); color:#fff; padding:5px 10px; font-size:11px; font-weight:700; border-radius:6px; margin:10px 0 7px;}
+  .pagebreak{page-break-before:always;}
+  .qa-grid{display:flex; flex-wrap:wrap; gap:7px;}
+  .qa-cat{flex:1 1 30%; min-width:150px;}
+  .qa-cat h4{margin:2px 0 2px; font-size:8.6px; border-bottom:1px solid #ccc; padding-bottom:1px;}
+  .qa-cat table.mini td:first-child{font-weight:600; width:45%;}
+  .full{width:100%;}
+  .center-text{text-align:center;}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>JAVA MULTITHREADING &amp; CONCURRENCY — INTERVIEW CHEAT SHEET</h1>
+  <p>THE 30% OF THE TOPIC THAT COVERS 90% OF THE QUESTIONS</p>
+</header>
+
+<div class="wrap">
+
+  <!-- BIG PICTURE -->
+  <div class="row">
+    <div class="box c-blue" style="flex:2.3;">
+      <h3 class="center-text">THREAD LIFECYCLE</h3>
+      <div class="flexrow">
+        <div class="node">NEW</div><span class="arrow">→</span>
+        <div class="node">RUNNABLE</div><span class="arrow">→</span>
+        <div class="node">RUNNING</div><span class="arrow">→</span>
+        <div class="node">TERMINATED</div>
+      </div>
+      <div class="flexrow" style="margin-top:3px;">
+        <span class="tag">from RUNNING can drop to:</span>
+        <div class="node" style="border-color:var(--orange); color:var(--orange);">WAITING / TIMED_WAITING (wait/sleep)</div>
+        <div class="node" style="border-color:var(--red); color:var(--red);">BLOCKED (waiting on a lock)</div>
+      </div>
+      <p><strong>Memory hook:</strong> NEW=enrolled, RUNNABLE=ready for class, RUNNING=in class, WAITING=waiting to be called on, BLOCKED=trying to enter a full room, TERMINATED=graduated.</p>
+    </div>
+    <div class="box c-green">
+      <h3>WHY IT'S ASKED</h3>
+      <ul class="checklist">
+        <li>Tests real system design, not memorized syntax</li>
+        <li>Same problem, multiple correct tools</li>
+        <li>Wrong answers cause production incidents</li>
+        <li>Separates "used it" from "understands it"</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="section-title">PART I — CORE FUNDAMENTALS</div>
+
+  <div class="row">
+    <div class="box c-green">
+      <h3>1. start() vs run()</h3>
+      <p><strong>run()</strong> — plain method call, executes on the <em>current</em> thread. No new thread created.</p>
+      <p><strong>start()</strong> — tells the JVM to create a new thread, which then calls run() internally.</p>
+      <p class="tag">Calling run() directly is the classic trick question — it compiles fine and just runs sequentially.</p>
+    </div>
+    <div class="box c-blue">
+      <h3>2. Race Conditions</h3>
+      <p>Two+ threads access/modify shared data at once; the result depends on timing. <code>if (balance &gt;= amt)</code> then <code>balance -= amt</code> — both threads can pass the check before either subtracts.</p>
+      <p><strong>Fix:</strong> synchronize the check-then-act as one atomic unit.</p>
+    </div>
+    <div class="box c-orange">
+      <h3>3. synchronized keyword</h3>
+      <ul>
+        <li><strong>Instance method</strong> — locks on <code>this</code></li>
+        <li><strong>Static method</strong> — locks on the Class object</li>
+        <li><strong>Block</strong> — locks on any chosen object</li>
+      </ul>
+      <p>Every object has one intrinsic (monitor) lock. Only the thread holding it can proceed; others go BLOCKED.</p>
+    </div>
+    <div class="box c-purple">
+      <h3>4. Reentrancy</h3>
+      <p>A thread already holding a lock can re-enter another synchronized method/block on the <em>same object</em> without blocking itself.</p>
+      <p>The lock tracks a <strong>hold count</strong> — increments on re-entry, decrements on exit, released only at 0. Prevents self-deadlock in recursive/nested synchronized calls.</p>
+    </div>
+    <div class="box c-magenta">
+      <h3>5. Atomicity vs Visibility</h3>
+      <p><strong>Atomicity</strong> — an op completes as one indivisible step. <code>count++</code> is actually read→add→write, so it's NOT atomic.</p>
+      <p><strong>Visibility</strong> — one thread's update is actually seen by others, not stuck in a CPU cache/register.</p>
+      <p><code>synchronized</code> gives both. <code>volatile</code> gives only visibility.</p>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="box c-green">
+      <h3>6. volatile</h3>
+      <p>Forces every read/write straight to main memory — guarantees <strong>visibility</strong>, not atomicity.</p>
+      <pre>volatile int c = 0;
+c++; // STILL not atomic</pre>
+      <p><strong>Best for:</strong> status flags, shutdown signals, double-checked locking — simple read/write, no compound ops.</p>
+    </div>
+    <div class="box c-blue">
+      <h3>7. Happens-Before</h3>
+      <p>Java Memory Model rule: if A happens-before B, A's result is guaranteed visible to B. Without it, threads may see stale or reordered values.</p>
+      <ul>
+        <li>Program order (single thread)</li>
+        <li>Unlock happens-before next lock (same monitor)</li>
+        <li>Volatile write happens-before next read</li>
+        <li>Thread.start()/join() bracket the child's actions</li>
+      </ul>
+    </div>
+    <div class="box c-orange">
+      <h3>8. wait/notify — why while, not if</h3>
+      <pre>synchronized(o){
+  while(!cond) o.wait();
+  // safe now
+}</pre>
+      <p><strong>Spurious wakeups</strong> — a thread can wake without being notified. <code>if</code> would proceed on a false condition; <code>while</code> re-checks every time.</p>
+    </div>
+    <div class="box c-purple">
+      <h3>9. sleep() vs wait() vs join()/yield()</h3>
+      <table class="mini">
+        <tr><th></th><th>Releases lock?</th><th>Resumes via</th></tr>
+        <tr><td>sleep()</td><td>No</td><td>Timeout/interrupt</td></tr>
+        <tr><td>wait()</td><td>Yes</td><td>notify()/notifyAll()</td></tr>
+      </table>
+      <p><strong>join()</strong> = wait for another thread to finish. <strong>yield()</strong> = hint scheduler to let others run (not guaranteed).</p>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="box c-red">
+      <h3>10. Deadlock</h3>
+      <p>Thread A holds Lock1, wants Lock2. Thread B holds Lock2, wants Lock1. Both wait forever.</p>
+      <p><strong>4 Coffman conditions</strong> (all must hold): mutual exclusion, hold-and-wait, no preemption, circular wait.</p>
+      <p><strong>Fix:</strong> break circular wait — always acquire locks in the same global order.</p>
+    </div>
+    <div class="box c-orange">
+      <h3>11. Starvation vs Livelock</h3>
+      <p><strong>Starvation</strong> — a thread is ready but never gets CPU/lock because greedier threads keep winning.</p>
+      <p><strong>Livelock</strong> — threads are actively running, reacting to each other, but never make progress (two people repeatedly stepping the same way in a hallway).</p>
+      <p class="tag">Deadlock = stuck. Livelock = busy but stuck anyway.</p>
+    </div>
+    <div class="box c-teal">
+      <h3>12. Thread Safety &amp; ThreadLocal</h3>
+      <p><strong>Thread-safe</strong> = correct output regardless of how threads interleave. Achieved via synchronized, locks, atomics, or immutability.</p>
+      <p><strong>ThreadLocal</strong> gives each thread its own private copy of a variable. Great for per-request context — but call <code>remove()</code> or risk memory leaks in thread-pooled apps.</p>
+    </div>
+  </div>
+
+  <div class="section-title">PART II — THE CONCURRENCY TOOLKIT</div>
+
+  <div class="row">
+    <div class="box c-green">
+      <h3>13. ReentrantLock</h3>
+      <p>More powerful than synchronized:</p>
+      <ul>
+        <li><code>tryLock()</code> — don't block forever</li>
+        <li>Interruptible acquisition</li>
+        <li>Fairness policy (FIFO)</li>
+        <li>Multiple <code>Condition</code>s per lock</li>
+      </ul>
+      <p class="tag">Always <code>unlock()</code> in a <code>finally</code> block.</p>
+    </div>
+    <div class="box c-blue">
+      <h3>14. ReadWriteLock</h3>
+      <p>Many readers can hold the lock together; a writer needs exclusive access (blocks everyone).</p>
+      <p>Best for read-heavy data: caches, config. If writes are frequent, it can be slower than a plain lock.</p>
+    </div>
+    <div class="box c-orange">
+      <h3>15. Semaphore</h3>
+      <p>A counter of N permits. <code>acquire()</code> takes one (blocks if none left), <code>release()</code> returns one.</p>
+      <p>Binary semaphore (1 permit) ≈ a lock. Counting semaphore = classic "parking lot with N spots."</p>
+    </div>
+    <div class="box c-purple">
+      <h3>16. CountDownLatch vs CyclicBarrier</h3>
+      <table class="mini">
+        <tr><th></th><th>Reusable?</th><th>Use</th></tr>
+        <tr><td>CountDownLatch</td><td>No</td><td>Wait for N events once (race start)</td></tr>
+        <tr><td>CyclicBarrier</td><td>Yes</td><td>N threads repeatedly wait for each other</td></tr>
+      </table>
+    </div>
+    <div class="box c-magenta">
+      <h3>17. Executor Framework</h3>
+      <p>Reuse a pool of worker threads instead of <code>new Thread()</code> per task.</p>
+      <ul>
+        <li><code>newFixedThreadPool(n)</code></li>
+        <li><code>newCachedThreadPool()</code></li>
+        <li><code>newSingleThreadExecutor()</code></li>
+        <li><code>newScheduledThreadPool(n)</code></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="box c-green">
+      <h3>18. ForkJoinPool</h3>
+      <p>Splits big tasks into subtasks recursively (<code>RecursiveTask</code>/<code>RecursiveAction</code>), using <strong>work-stealing</strong> so idle threads grab pending work from busy ones.</p>
+      <p>Powers Java's parallel streams internally.</p>
+    </div>
+    <div class="box c-blue">
+      <h3>19. Future vs CompletableFuture</h3>
+      <p><strong>Future</strong> — <code>get()</code> blocks until done. No chaining, no callbacks.</p>
+      <p><strong>CompletableFuture</strong> (Java 8) — <code>thenApply/thenAccept/thenCombine/exceptionally</code>, fully non-blocking and chainable.</p>
+    </div>
+    <div class="box c-orange">
+      <h3>20. Concurrent Collections</h3>
+      <table class="mini">
+        <tr><th>Class</th><th>Use when</th></tr>
+        <tr><td>ConcurrentHashMap</td><td>Default thread-safe map</td></tr>
+        <tr><td>CopyOnWriteArrayList</td><td>Read-heavy, rare writes</td></tr>
+        <tr><td>BlockingQueue</td><td>Producer-consumer handoff</td></tr>
+        <tr><td>ConcurrentSkipListMap</td><td>Need order + concurrency</td></tr>
+      </table>
+    </div>
+    <div class="box c-purple">
+      <h3>Synchronization tools at a glance</h3>
+      <table class="mini">
+        <tr><th>Tool</th><th>Best for</th></tr>
+        <tr><td>synchronized</td><td>Simple mutual exclusion</td></tr>
+        <tr><td>ReentrantLock</td><td>tryLock, fairness, conditions</td></tr>
+        <tr><td>Semaphore</td><td>Limiting N concurrent users</td></tr>
+        <tr><td>CountDownLatch</td><td>Wait for one-time completion</td></tr>
+        <tr><td>CyclicBarrier</td><td>Repeated rendezvous points</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="pagebreak"></div>
+
+  <div class="section-title">PART III &amp; IV — CLASSIC INTERVIEW CODING PROBLEMS</div>
+
+  <div class="row">
+    <div class="box c-green">
+      <h3>Odd-Even / FooBar / FooBarBaz</h3>
+      <p><strong>Ask:</strong> N threads must print in strict alternating/cyclic order.</p>
+      <p><strong>Pattern:</strong> shared state (turn flag or counter) + a wait condition per thread. Cleanest fix: one <code>Semaphore</code> per participant, starting with only the first one holding a permit — each releases the next's permit when done.</p>
+    </div>
+    <div class="box c-blue">
+      <h3>Producer–Consumer</h3>
+      <p><strong>Ask:</strong> producers fill a bounded buffer; consumers drain it; no overflow/underflow.</p>
+      <p><strong>Best answer:</strong> <code>BlockingQueue</code> (<code>put()</code>/<code>take()</code> block automatically). <strong>Deeper answer:</strong> ReentrantLock + two Conditions (<code>notFull</code>/<code>notEmpty</code>) — shows you understand what BlockingQueue does internally.</p>
+    </div>
+    <div class="box c-orange">
+      <h3>Dining Philosophers</h3>
+      <p><strong>Ask:</strong> 5 philosophers, 5 forks, each needs both neighboring forks — avoid deadlock.</p>
+      <p><strong>Naive:</strong> everyone grabs left fork first → deadlock (circular wait).</p>
+      <p><strong>Fixes:</strong> (1) lock ordering — always take the lower-numbered fork first, (2) a semaphore capping concurrent diners at N-1, (3) <code>tryLock</code> + random backoff.</p>
+    </div>
+  </div>
+  <div class="row">
+    <div class="box c-purple">
+      <h3>Readers–Writers</h3>
+      <p><strong>Ask:</strong> many readers can read together; a writer needs exclusive access; avoid starving either side.</p>
+      <p><strong>Production answer:</strong> <code>ReentrantReadWriteLock</code> (fair mode available). <strong>Variants interviewers probe:</strong> reader-preference (writers can starve) vs writer-preference (readers can starve) — know the trade-off, not just the code.</p>
+    </div>
+    <div class="box c-magenta">
+      <h3>Sleeping Barber / Cigarette Smokers</h3>
+      <p>Both are multi-party coordination problems (limited waiting room / an agent matching resources to the right consumer).</p>
+      <p><strong>Interview-preferred solution:</strong> one <code>Semaphore</code> per role, so each party wakes only the exact party that should act next — cleaner and more efficient than <code>notifyAll()</code> waking everyone.</p>
+    </div>
+    <div class="box c-teal">
+      <h3>Pattern to memorize across all of these</h3>
+      <ul class="checklist">
+        <li>Identify the shared, mutable state first</li>
+        <li>Pick: lock+condition, semaphore, or blocking queue</li>
+        <li>Always guard waits with <code>while</code>, not <code>if</code></li>
+        <li>Always release locks/permits in <code>finally</code></li>
+        <li>State the trade-off out loud (fairness vs throughput)</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="box c-navy full">
+      <h3>INTERVIEW QUESTION BANK</h3>
+      <div class="qa-grid">
+        <div class="qa-cat">
+          <h4>Fundamentals</h4>
+          <table class="mini">
+            <tr><td>start() vs run()?</td><td>start() spawns a new thread; run() just calls the method on the current thread.</td></tr>
+            <tr><td>Why is count++ unsafe?</td><td>It's read+add+write — three steps, not one atomic operation.</td></tr>
+            <tr><td>Reentrant lock — why needed?</td><td>Lets a thread re-enter its own locked code without self-deadlocking; tracked via hold count.</td></tr>
+            <tr><td>synchronized vs volatile?</td><td>synchronized gives atomicity + visibility; volatile gives only visibility.</td></tr>
+            <tr><td>Why while, not if, around wait()?</td><td>Spurious wakeups can occur without a real notify — while re-checks the condition.</td></tr>
+          </table>
+        </div>
+        <div class="qa-cat">
+          <h4>Coordination &amp; failure modes</h4>
+          <table class="mini">
+            <tr><td>4 conditions for deadlock?</td><td>Mutual exclusion, hold-and-wait, no preemption, circular wait.</td></tr>
+            <tr><td>Deadlock vs livelock?</td><td>Deadlock = threads stuck waiting; livelock = threads active but making no progress.</td></tr>
+            <tr><td>sleep() vs wait()?</td><td>sleep() keeps the lock; wait() releases it and needs a notify to resume.</td></tr>
+            <tr><td>join() vs yield()?</td><td>join() waits for another thread to finish; yield() is a non-binding hint to let others run.</td></tr>
+            <tr><td>What is ThreadLocal for?</td><td>A private per-thread copy of a variable — e.g. per-request context in a web server.</td></tr>
+          </table>
+        </div>
+        <div class="qa-cat">
+          <h4>Advanced toolkit</h4>
+          <table class="mini">
+            <tr><td>ReentrantLock vs synchronized?</td><td>tryLock, interruptible waits, fairness, and multiple Conditions per lock.</td></tr>
+            <tr><td>CountDownLatch vs CyclicBarrier?</td><td>Latch is one-time and not reusable; barrier resets and can be reused across phases.</td></tr>
+            <tr><td>Future vs CompletableFuture?</td><td>Future only blocks on get(); CompletableFuture chains, combines, and handles errors non-blockingly.</td></tr>
+            <tr><td>ConcurrentHashMap vs synchronizedMap?</td><td>Finer-grained locking/CAS gives much higher concurrency than one lock over the whole map.</td></tr>
+            <tr><td>When does ReadWriteLock help?</td><td>Read-heavy workloads — many readers proceed in parallel; a writer gets exclusive access.</td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="box c-red">
+      <h3>IMPORTANT TAKEAWAYS</h3>
+      <ul class="checklist">
+        <li>synchronized = atomicity + visibility; volatile = visibility only</li>
+        <li>Always while(), always finally { unlock/release }</li>
+        <li>Deadlock = break circular wait via lock ordering</li>
+        <li>BlockingQueue &gt; manual wait/notify for producer-consumer</li>
+        <li>Prefer java.util.concurrent tools over hand-rolled locking</li>
+        <li>Know the trade-off you're making, not just the syntax</li>
+      </ul>
+    </div>
+    <div class="box c-green">
+      <h3>ONE SENTENCE TO REMEMBER</h3>
+      <p style="font-weight:700;">Every multithreading interview question is really asking the same thing — how do you let threads share state safely without deadlocking, starving, or losing updates — and Java gives you a spectrum of tools from synchronized up to lock-free concurrent collections to answer it.</p>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CountDownLatch vs CyclicBarrier</title>
+<style>
+  :root{
+    --navy:#0a1929; --gold:#f5a623;
+    --blue:#1565c0; --blue-bg:#e8f1fb;
+    --purple:#6a1b9a; --purple-bg:#f3e8fb;
+    --green:#2e7d32; --green-bg:#eaf6ea;
+    --ink:#1c1c1c; --dim:#666;
+    --bg:#f7f6f2;
+    box-sizing:border-box;
+    padding-top:env(safe-area-inset-top,0px);
+    padding-bottom:env(safe-area-inset-bottom,0px);
+  }
+  *{box-sizing:border-box;}
+  html{scroll-padding-top:env(safe-area-inset-top,0px);}
+  body{margin:0; background:var(--bg); color:var(--ink); font-family:'Segoe UI',Arial,sans-serif;}
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){ --bg:#14181c; --ink:#e8e8e8; --dim:#9aa0a6; }
+  }
+  :root[data-theme="dark"]{ --bg:#14181c; --ink:#e8e8e8; --dim:#9aa0a6; }
+
+  header{background:var(--navy); color:#fff; padding:16px 18px 12px; text-align:center;}
+  header h1{margin:0; font-size:1.35rem;}
+  header p{margin:4px 0 0; color:var(--gold); font-weight:700; font-size:.8rem; letter-spacing:.04em;}
+
+  .wrap{max-width:920px; margin:0 auto; padding:16px;}
+
+  .summary{
+    display:flex; gap:10px; flex-wrap:wrap; margin-bottom:16px;
+  }
+  .summary table{border-collapse:collapse; width:100%; font-size:.85rem;}
+  .summary th,.summary td{border:1px solid #ccc; padding:6px 8px; text-align:left;}
+  .summary th{background:#eee;}
+
+  .tabs{display:flex; gap:8px; margin-bottom:14px; flex-wrap:wrap;}
+  .tab-btn{
+    flex:1; min-width:140px; padding:10px 12px; border-radius:8px; border:2px solid;
+    background:#fff; font-weight:700; font-size:.95rem; cursor:pointer; text-align:center;
+  }
+  .tab-btn.latch{border-color:var(--blue); color:var(--blue);}
+  .tab-btn.barrier{border-color:var(--purple); color:var(--purple);}
+  .tab-btn.active.latch{background:var(--blue); color:#fff;}
+  .tab-btn.active.barrier{background:var(--purple); color:#fff;}
+
+  .panel{display:none; border:2px solid; border-radius:10px; padding:16px; background:#fff;}
+  .panel.active{display:block;}
+  .panel.latch{border-color:var(--blue); background:var(--blue-bg);}
+  .panel.barrier{border-color:var(--purple); background:var(--purple-bg);}
+
+  .panel h2{margin:0 0 4px; font-size:1.15rem;}
+  .panel .sub{color:var(--dim); margin:0 0 12px; font-size:.88rem;}
+
+  .stage{
+    background:#fff; border:1px dashed #bbb; border-radius:10px; padding:18px 14px;
+    display:flex; flex-direction:column; align-items:center; gap:14px; margin-bottom:12px;
+  }
+  .workers{display:flex; gap:10px; flex-wrap:wrap; justify-content:center;}
+  .chip{
+    width:64px; padding:8px 4px; border-radius:8px; border:2px solid #999; text-align:center;
+    font-size:.72rem; cursor:pointer; background:#fafafa; user-select:none; transition:all .25s ease;
+  }
+  .chip.done{background:var(--green); border-color:var(--green); color:#fff; cursor:default;}
+  .chip .icn{font-size:1.3rem; display:block; margin-bottom:2px;}
+
+  .gate{
+    display:flex; align-items:center; gap:14px; justify-content:center; flex-wrap:wrap;
+  }
+  .gate-box{
+    width:90px; height:90px; border-radius:50%; border:4px solid var(--blue);
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    font-weight:700; font-size:1.5rem; color:var(--blue); background:#fff; transition:all .3s ease;
+  }
+  .gate-box.open{border-color:var(--green); color:var(--green); box-shadow:0 0 0 6px rgba(46,125,50,.15);}
+  .gate-box small{font-size:.6rem; font-weight:400; color:var(--dim);}
+
+  .waiter{
+    width:70px; padding:8px 4px; border-radius:8px; border:2px solid #c62828; text-align:center;
+    font-size:.72rem; background:#fdeaea; color:#c62828; transition:all .35s ease;
+  }
+  .waiter.released{border-color:var(--green); background:var(--green-bg); color:var(--green); transform:translateY(-6px);}
+
+  .msg{min-height:22px; font-weight:700; font-size:.85rem; text-align:center;}
+  .msg.blue{color:var(--blue);} .msg.purple{color:var(--purple);} .msg.green{color:var(--green);}
+
+  .controls{display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:4px;}
+  button.reset{
+    padding:8px 14px; border-radius:7px; border:1.5px solid var(--dim); background:#fff;
+    font-size:.82rem; cursor:pointer; color:var(--ink);
+  }
+  button.reset:hover{border-color:var(--ink);}
+
+  .round-tag{
+    font-family:monospace; font-size:.78rem; background:var(--navy); color:#fff;
+    padding:3px 10px; border-radius:12px;
+  }
+
+  pre{
+    background:#0d1720; color:#dbe9f0; padding:10px 12px; border-radius:8px; font-size:.76rem;
+    overflow-x:auto; margin:10px 0;
+  }
+  .keypoints{margin:10px 0 0; padding-left:18px; font-size:.85rem;}
+  .keypoints li{margin:3px 0;}
+
+  .decision{
+    margin-top:18px; border:3px solid #b8860b; border-radius:10px; padding:14px 16px; background:#fff3c4;
+  }
+  .decision h2{margin:0 0 8px; font-size:1.15rem; color:#7a4b00; font-weight:800;}
+  .decision table{border-collapse:collapse; width:100%; font-size:.85rem;}
+  .decision th,.decision td{border:1.5px solid #c99700; padding:7px 9px; text-align:left; color:#3a2900;}
+  .decision th{background:#ffcf33; font-weight:800; color:#3a2900;}
+  .decision td{background:#fffbea;}
+  .decision td strong{color:#8a3b00;}
+  .decision p{color:#3a2900;}
+  .decision p strong{color:#8a3b00;}
+
+  @media (max-width:600px){
+    .summary table, .decision table{font-size:.75rem;}
+    .chip{width:56px; font-size:.65rem;}
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>CountDownLatch vs CyclicBarrier</h1>
+  <p>SAME FAMILY, DIFFERENT JOB — CLICK THROUGH BOTH TO FEEL THE DIFFERENCE</p>
+</header>
+
+<div class="wrap">
+
+  <div class="summary">
+    <table>
+      <tr><th></th><th>CountDownLatch</th><th>CyclicBarrier</th></tr>
+      <tr><td><strong>Waits for</strong></td><td>N independent events to happen</td><td>N threads to all reach the same point</td></tr>
+      <tr><td><strong>Who calls what</strong></td><td>Workers call <code>countDown()</code>, a separate waiter calls <code>await()</code></td><td>Every party calls <code>await()</code> — no separate waiter</td></tr>
+      <tr><td><strong>Reusable?</strong></td><td>No — once it hits 0, it's done forever</td><td>Yes — resets automatically for the next round</td></tr>
+      <tr><td><strong>Optional action on release</strong></td><td>No</td><td>Yes — a Runnable can fire when the barrier trips</td></tr>
+    </table>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn latch active" onclick="showTab('latch')">⏳ CountDownLatch</button>
+    <button class="tab-btn barrier" onclick="showTab('barrier')">🔄 CyclicBarrier</button>
+  </div>
+
+  <!-- COUNTDOWN LATCH -->
+  <div class="panel latch active" id="panel-latch">
+    <h2>CountDownLatch — a one-time gate</h2>
+    <p class="sub">3 workers must finish setup before the main thread can start. Click each worker as it finishes.</p>
+
+    <div class="stage">
+      <div class="workers" id="latchWorkers"></div>
+      <div class="gate">
+        <div class="gate-box" id="latchGate"><span id="latchCount">3</span><small>remaining</small></div>
+      </div>
+      <div class="waiter" id="latchWaiter">🧍 Main thread — <strong>await()</strong> blocked</div>
+      <div class="msg blue" id="latchMsg">Waiting for all 3 workers to call countDown()…</div>
+    </div>
+
+    <div class="controls">
+      <button class="reset" onclick="resetLatch()">↺ Create a new CountDownLatch(3)</button>
+    </div>
+
+    <pre>CountDownLatch latch = new CountDownLatch(3);
+
+// each worker thread:
+doSetupWork();
+latch.countDown();
+
+// the waiting thread:
+latch.await();      // blocks until count reaches 0
+System.out.println("All workers ready — GO!");</pre>
+
+    <ul class="keypoints">
+      <li>The count only ever goes <strong>down</strong>. There's no way to add more back.</li>
+      <li>Once it hits 0, every future <code>await()</code> call returns immediately — forever.</li>
+      <li>Any number of threads can <code>await()</code> the same latch; all are released together.</li>
+    </ul>
+  </div>
+
+  <!-- CYCLIC BARRIER -->
+  <div class="panel barrier" id="panel-barrier">
+    <h2>CyclicBarrier — a reusable rendezvous point</h2>
+    <p class="sub">3 players must all reach the lobby before a round starts — and this repeats every round. Click each player as they arrive.</p>
+
+    <div class="stage">
+      <span class="round-tag">Round <span id="barrierRound">1</span></span>
+      <div class="workers" id="barrierWorkers"></div>
+      <div class="gate">
+        <div class="gate-box" id="barrierGate" style="border-color:var(--purple); color:var(--purple);">
+          <span id="barrierCount">0/3</span><small>arrived</small>
+        </div>
+      </div>
+      <div class="msg purple" id="barrierMsg">Waiting for all 3 players to arrive…</div>
+    </div>
+
+    <div class="controls">
+      <button class="reset" onclick="resetBarrier(true)">↺ Reset demo</button>
+    </div>
+
+    <pre>CyclicBarrier barrier = new CyclicBarrier(3,
+    () -> System.out.println("All arrived — starting round!"));
+
+// each player thread, every round:
+reachLobby();
+barrier.await();   // waits for the other 2, then the barrier
+                    // action runs, then everyone is released
+                    // AND the barrier resets automatically</pre>
+
+    <ul class="keypoints">
+      <li>After release, the barrier <strong>resets itself</strong> — same object, next round.</li>
+      <li>Takes an optional <code>Runnable</code> that runs once, exactly when the last party arrives.</li>
+      <li>If one party is interrupted or times out, the barrier <em>breaks</em> and everyone gets a <code>BrokenBarrierException</code>.</li>
+    </ul>
+  </div>
+
+  <div class="decision">
+    <h2>Which one do I actually use?</h2>
+    <table>
+      <tr><th>Scenario</th><th>Use</th></tr>
+      <tr><td>Wait for several background tasks to finish before continuing (e.g. app startup)</td><td><strong>CountDownLatch</strong></td></tr>
+      <tr><td>Kick off N worker threads at the exact same instant ("ready, set, go")</td><td><strong>CountDownLatch</strong> (count of 1)</td></tr>
+      <tr><td>Run a simulation in synchronized rounds/phases, where everyone must finish phase K before phase K+1 starts</td><td><strong>CyclicBarrier</strong></td></tr>
+      <tr><td>Parallel divide-and-conquer where subtasks must regroup before merging, repeatedly</td><td><strong>CyclicBarrier</strong></td></tr>
+      <tr><td>You need something to happen automatically the moment the group is complete</td><td><strong>CyclicBarrier</strong> (barrier action)</td></tr>
+      <tr><td>The "waiter" and the "event producers" are different threads/roles</td><td><strong>CountDownLatch</strong></td></tr>
+    </table>
+    <p style="margin:10px 0 0; font-size:.85rem;"><strong>One-line rule of thumb:</strong> if it happens once, reach for <code>CountDownLatch</code>. If threads need to sync up with each other <em>repeatedly</em>, reach for <code>CyclicBarrier</code>.</p>
+  </div>
+
+</div>
+
+<script>
+function showTab(name){
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelector('.tab-btn.'+name).classList.add('active');
+  document.getElementById('panel-'+name).classList.add('active');
+}
+
+/* ---------- CountDownLatch demo ---------- */
+let latchCount = 3;
+const LATCH_TOTAL = 3;
+
+function buildLatchWorkers(){
+  const el = document.getElementById('latchWorkers');
+  el.innerHTML = '';
+  for(let i=1;i<=LATCH_TOTAL;i++){
+    const chip = document.createElement('div');
+    chip.className = 'chip';
+    chip.id = 'lw'+i;
+    chip.innerHTML = '<span class="icn">🧑‍🔧</span>Worker '+i;
+    chip.onclick = () => workerDone(i);
+    el.appendChild(chip);
+  }
+}
+
+function workerDone(i){
+  const chip = document.getElementById('lw'+i);
+  if(chip.classList.contains('done')) return;
+  chip.classList.add('done');
+  chip.innerHTML = '<span class="icn">✅</span>Worker '+i;
+  latchCount--;
+  document.getElementById('latchCount').textContent = latchCount;
+  if(latchCount > 0){
+    document.getElementById('latchMsg').textContent = 'Waiting for '+latchCount+' more worker(s) to call countDown()…';
+  } else {
+    document.getElementById('latchGate').classList.add('open');
+    document.getElementById('latchWaiter').classList.add('released');
+    document.getElementById('latchWaiter').innerHTML = '🏃 Main thread — released, running!';
+    document.getElementById('latchMsg').textContent = 'Count hit 0 — await() returned. This latch can never be used again.';
+    document.getElementById('latchMsg').className = 'msg green';
+  }
+}
+
+function resetLatch(){
+  latchCount = LATCH_TOTAL;
+  document.getElementById('latchCount').textContent = latchCount;
+  document.getElementById('latchGate').classList.remove('open');
+  document.getElementById('latchWaiter').classList.remove('released');
+  document.getElementById('latchWaiter').innerHTML = '🧍 Main thread — <strong>await()</strong> blocked';
+  document.getElementById('latchMsg').className = 'msg blue';
+  document.getElementById('latchMsg').textContent = 'Waiting for all 3 workers to call countDown()…';
+  buildLatchWorkers();
+}
+
+/* ---------- CyclicBarrier demo ---------- */
+let barrierArrived = 0;
+let barrierRound = 1;
+const BARRIER_TOTAL = 3;
+
+function buildBarrierWorkers(){
+  const el = document.getElementById('barrierWorkers');
+  el.innerHTML = '';
+  for(let i=1;i<=BARRIER_TOTAL;i++){
+    const chip = document.createElement('div');
+    chip.className = 'chip';
+    chip.id = 'bw'+i;
+    chip.innerHTML = '<span class="icn">🎮</span>Player '+i;
+    chip.onclick = () => playerArrive(i);
+    el.appendChild(chip);
+  }
+}
+
+function playerArrive(i){
+  const chip = document.getElementById('bw'+i);
+  if(chip.classList.contains('done')) return;
+  chip.classList.add('done');
+  chip.innerHTML = '<span class="icn">🏁</span>Player '+i;
+  barrierArrived++;
+  document.getElementById('barrierCount').textContent = barrierArrived+'/'+BARRIER_TOTAL;
+
+  if(barrierArrived < BARRIER_TOTAL){
+    document.getElementById('barrierMsg').textContent = 'Waiting for '+(BARRIER_TOTAL-barrierArrived)+' more player(s)…';
+  } else {
+    document.getElementById('barrierGate').style.borderColor = 'var(--green)';
+    document.getElementById('barrierGate').style.color = 'var(--green)';
+    document.getElementById('barrierMsg').className = 'msg green';
+    document.getElementById('barrierMsg').textContent = '🎉 Barrier action fires — all players start the round together!';
+    setTimeout(()=>{
+      barrierRound++;
+      document.getElementById('barrierRound').textContent = barrierRound;
+      barrierArrived = 0;
+      document.getElementById('barrierCount').textContent = '0/'+BARRIER_TOTAL;
+      document.getElementById('barrierGate').style.borderColor = 'var(--purple)';
+      document.getElementById('barrierGate').style.color = 'var(--purple)';
+      document.getElementById('barrierMsg').className = 'msg purple';
+      document.getElementById('barrierMsg').textContent = 'Barrier reset automatically — waiting for round '+barrierRound+'…';
+      buildBarrierWorkers();
+    }, 1600);
+  }
+}
+
+function resetBarrier(){
+  barrierArrived = 0;
+  barrierRound = 1;
+  document.getElementById('barrierRound').textContent = 1;
+  document.getElementById('barrierCount').textContent = '0/'+BARRIER_TOTAL;
+  document.getElementById('barrierGate').style.borderColor = 'var(--purple)';
+  document.getElementById('barrierGate').style.color = 'var(--purple)';
+  document.getElementById('barrierMsg').className = 'msg purple';
+  document.getElementById('barrierMsg').textContent = 'Waiting for all 3 players to arrive…';
+  buildBarrierWorkers();
+}
+
+buildLatchWorkers();
+buildBarrierWorkers();
+</script>
+</body>
+</html>

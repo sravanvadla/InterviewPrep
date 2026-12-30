@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Future &amp; CompletableFuture Cheat Sheet</title>
+<style>
+  :root{
+    --navy:#0a1929;
+    --gold:#f5a623;
+    --green:#2e7d32; --green-bg:#eaf6ea;
+    --blue:#1565c0; --blue-bg:#e8f1fb;
+    --orange:#e65100; --orange-bg:#fff2e6;
+    --purple:#6a1b9a; --purple-bg:#f3e8fb;
+    --magenta:#ad1457; --magenta-bg:#fbe8f1;
+    --teal:#00695c; --teal-bg:#e3f6f3;
+    --red:#c62828; --red-bg:#fdeaea;
+    --ink:#1c1c1c;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; background:#ffffff; color:var(--ink);
+    font-family:'Segoe UI', Arial, sans-serif; font-size:14px;
+  }
+  header{
+    background:var(--navy); color:#fff; padding:1.1rem 1.5rem .9rem; text-align:center;
+  }
+  header h1{ margin:0; font-size:1.9rem; letter-spacing:.02em; }
+  header p{ margin:.25rem 0 0; color:var(--gold); font-weight:700; letter-spacing:.06em; font-size:1rem; }
+
+  .wrap{ max-width:1180px; margin:0 auto; padding:1rem 1.1rem 2rem; }
+
+  .row{ display:grid; gap:.9rem; margin-bottom:.9rem; }
+  .row-3col{ grid-template-columns:1.05fr 2.1fr 1.15fr; }
+  .row-5{ grid-template-columns:repeat(5,1fr); }
+  .row-4{ grid-template-columns:repeat(4,1fr); }
+  .row-3{ grid-template-columns:repeat(3,1fr); }
+  .row-2{ grid-template-columns:1fr 1fr; }
+  .row-1{ grid-template-columns:1fr; }
+
+  .box{
+    border:2px solid; border-radius:10px; padding:.75rem .85rem; background:#fff;
+  }
+  .box h3{ margin:0 0 .4rem; font-size:1rem; }
+  .box h4{ margin:.5rem 0 .2rem; font-size:.86rem; }
+  .box p, .box li{ font-size:.83rem; line-height:1.4; }
+  .box ul{ margin:.3rem 0; padding-left:1.1rem; }
+  .box .tag{ font-weight:400; font-size:.78rem; color:#555; }
+
+  .c-green{ border-color:var(--green); background:var(--green-bg); } .c-green h3,.c-green h4{ color:var(--green); }
+  .c-blue{ border-color:var(--blue); background:var(--blue-bg); } .c-blue h3,.c-blue h4{ color:var(--blue); }
+  .c-orange{ border-color:var(--orange); background:var(--orange-bg); } .c-orange h3,.c-orange h4{ color:var(--orange); }
+  .c-purple{ border-color:var(--purple); background:var(--purple-bg); } .c-purple h3,.c-purple h4{ color:var(--purple); }
+  .c-magenta{ border-color:var(--magenta); background:var(--magenta-bg); } .c-magenta h3,.c-magenta h4{ color:var(--magenta); }
+  .c-teal{ border-color:var(--teal); background:var(--teal-bg); } .c-teal h3,.c-teal h4{ color:var(--teal); }
+  .c-red{ border-color:var(--red); background:var(--red-bg); } .c-red h3,.c-red h4{ color:var(--red); }
+  .c-navy{ border-color:var(--navy); background:#eef1f4; } .c-navy h3,.c-navy h4{ color:var(--navy); }
+
+  .checklist{ list-style:none; margin:.3rem 0; padding:0; }
+  .checklist li{ padding-left:1.3rem; position:relative; margin:.15rem 0; }
+  .checklist li::before{ content:"✓"; position:absolute; left:0; color:var(--green); font-weight:700; }
+
+  .diagram{ background:#fff; border:1px dashed #c9c9c9; border-radius:6px; padding:.5rem; margin:.4rem 0; }
+  .flexrow{ display:flex; gap:.5rem; align-items:center; flex-wrap:wrap; justify-content:center; }
+  .node{
+    border:1.5px solid #888; border-radius:6px; padding:.3rem .55rem; background:#fafafa;
+    font-size:.78rem; text-align:center; white-space:nowrap;
+  }
+  .arrow{ font-size:1.1rem; color:#666; }
+  .arrow-v{ font-size:1.1rem; color:#666; text-align:center; }
+
+  table.mini{ width:100%; border-collapse:collapse; font-size:.78rem; margin:.35rem 0; }
+  table.mini th, table.mini td{ border:1px solid #ccc; padding:.28rem .4rem; text-align:left; vertical-align:top; }
+  table.mini th{ background:#f0f0f0; }
+
+  code{ font-family:'Consolas', monospace; font-size:.82em; background:#f0f0f0; padding:.03rem .3rem; border-radius:3px; }
+  pre{ font-family:'Consolas', monospace; }
+
+  .badge-row{ display:flex; gap:.4rem; flex-wrap:wrap; margin:.35rem 0; }
+  .badge{ border-radius:14px; padding:.2rem .6rem; font-size:.75rem; font-weight:700; color:#fff; }
+  .b-green{ background:var(--green); } .b-blue{ background:var(--blue); }
+  .b-orange{ background:var(--orange); } .b-purple{ background:var(--purple); }
+  .b-magenta{ background:var(--magenta); } .b-teal{ background:var(--teal); }
+
+  .steps{ list-style:none; margin:.3rem 0; padding:0; counter-reset:s; }
+  .steps li{ counter-increment:s; padding:.25rem 0 .25rem 1.9rem; position:relative; font-size:.85rem; }
+  .steps li::before{
+    content:counter(s); position:absolute; left:0; top:.2rem;
+    width:1.3rem; height:1.3rem; border-radius:50%; background:var(--navy); color:#fff;
+    font-size:.72rem; display:flex; align-items:center; justify-content:center;
+  }
+
+  .qa-grid{ display:grid; grid-template-columns:1fr 1fr; gap:.9rem; }
+  .qa-cat{ margin-top:0; }
+  .qa-cat h4{ margin:.2rem 0 .3rem; font-size:.86rem; border-bottom:1px solid #ccc; padding-bottom:.15rem; }
+  .qa-cat table.mini td:first-child{ font-weight:600; width:46%; }
+
+  .full{ grid-column:1/-1; }
+  .center-text{ text-align:center; }
+
+  @media (max-width:900px){
+    .row-3col, .row-5, .row-4, .row-3, .row-2, .qa-grid{ grid-template-columns:1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>FUTURE &amp; COMPLETABLEFUTURE CHEAT SHEET</h1>
+  <p>ASYNCHRONOUS JAVA FOR INTERVIEWS</p>
+</header>
+
+<div class="wrap">
+
+  <!-- BIG PICTURE -->
+  <div class="row row-3col">
+    <div>
+      <div class="box c-green" style="margin-bottom:.9rem;">
+        <h3>WHY GO ASYNC?</h3>
+        <p>Blocking calls waste threads waiting on I/O. Async lets a task run in the background while the calling thread moves on, then reacts when the result is ready.</p>
+      </div>
+      <div class="box c-green">
+        <h3>KEY BENEFITS</h3>
+        <ul class="checklist">
+          <li>Non-blocking pipelines</li>
+          <li>Composable callbacks</li>
+          <li>Parallel independent tasks</li>
+          <li>Built-in exception handling</li>
+          <li>Manual completion control</li>
+          <li>Custom executor control</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="box c-blue">
+      <h3 class="center-text">FROM Future TO CompletableFuture</h3>
+      <p class="tag" style="text-align:center; margin:.1rem 0 .5rem;">Plain Future — blocking, no callbacks</p>
+      <div class="flexrow">
+        <div class="node">Main thread: executor.submit(Callable)</div>
+        <span class="arrow">→</span>
+        <div class="node">Future&lt;T&gt; returned immediately</div>
+        <span class="arrow">→</span>
+        <div class="node">future.get() — BLOCKS until done</div>
+      </div>
+      <p class="tag" style="text-align:center; margin:.7rem 0 .5rem;">CompletableFuture — chainable, non-blocking pipeline</p>
+      <div class="flexrow">
+        <div class="node">supplyAsync(Supplier)</div><span class="arrow">→</span>
+        <div class="node">thenApply(Function)</div><span class="arrow">→</span>
+        <div class="node">thenCompose(Function→CF)</div><span class="arrow">→</span>
+        <div class="node">thenAccept(Consumer)</div>
+      </div>
+      <div class="flexrow" style="margin-top:.4rem;">
+        <div class="node" style="border-color:var(--red); color:var(--red);">exceptionally / handle — catches errors anywhere upstream</div>
+      </div>
+    </div>
+
+    <div class="box c-purple">
+      <h3>METHOD CATEGORIES</h3>
+      <h4>Creation</h4>
+      <div class="badge-row"><span class="badge b-green">supplyAsync</span><span class="badge b-green">runAsync</span><span class="badge b-green">completedFuture</span></div>
+      <h4>Chaining</h4>
+      <div class="badge-row"><span class="badge b-blue">thenApply</span><span class="badge b-blue">thenAccept</span><span class="badge b-blue">thenRun</span></div>
+      <h4>Composing</h4>
+      <div class="badge-row"><span class="badge b-orange">thenCompose</span><span class="badge b-orange">thenCombine</span></div>
+      <h4>Exceptions</h4>
+      <div class="badge-row"><span class="badge b-magenta">exceptionally</span><span class="badge b-magenta">handle</span><span class="badge b-magenta">whenComplete</span></div>
+    </div>
+  </div>
+
+  <!-- ROW 2: five core boxes -->
+  <div class="row row-5">
+    <div class="box c-green">
+      <h3>1. Future <span class="tag">(the basics)</span></h3>
+      <p>Represents the pending result of an async computation submitted to an <code>ExecutorService</code>.</p>
+      <table class="mini">
+        <tr><th>Method</th><th>Does</th></tr>
+        <tr><td>get()</td><td>Blocks until done</td></tr>
+        <tr><td>get(t, unit)</td><td>Blocks with timeout</td></tr>
+        <tr><td>isDone()</td><td>Non-blocking check</td></tr>
+        <tr><td>cancel(bool)</td><td>Attempt to cancel</td></tr>
+      </table>
+    </div>
+
+    <div class="box c-blue">
+      <h3>2. Future's limitations</h3>
+      <ul>
+        <li>No way to attach a callback — you must poll or block on <code>get()</code></li>
+        <li>Can't chain dependent async steps</li>
+        <li>Can't combine two Futures' results</li>
+        <li>No built-in exception callback</li>
+        <li>Can't be completed manually from outside</li>
+      </ul>
+      <p>CompletableFuture was added in Java 8 to fix all five.</p>
+    </div>
+
+    <div class="box c-orange">
+      <h3>3. Creating a CompletableFuture</h3>
+      <div class="diagram flexrow">
+        <div class="node">supplyAsync(() -&gt; result)</div>
+      </div>
+      <div class="diagram flexrow">
+        <div class="node">runAsync(() -&gt; {no result})</div>
+      </div>
+      <p><code>supplyAsync</code> takes a <code>Supplier&lt;T&gt;</code> and returns <code>CompletableFuture&lt;T&gt;</code>. <code>runAsync</code> takes a <code>Runnable</code> and returns <code>CompletableFuture&lt;Void&gt;</code>.</p>
+      <p>Both default to <code>ForkJoinPool.commonPool()</code> unless you pass a custom <code>Executor</code>.</p>
+    </div>
+
+    <div class="box c-purple">
+      <h3>4. Chaining: Apply / Accept / Run</h3>
+      <table class="mini">
+        <tr><th>Method</th><th>Input → Output</th></tr>
+        <tr><td>thenApply</td><td>value → new value</td></tr>
+        <tr><td>thenAccept</td><td>value → nothing (Void)</td></tr>
+        <tr><td>thenRun</td><td>ignores value → nothing</td></tr>
+      </table>
+      <p>All three run once the previous stage completes; they differ only in whether they read and/or return a value.</p>
+    </div>
+
+    <div class="box c-magenta">
+      <h3>5. Composing: Compose vs Combine</h3>
+      <p><strong>thenCompose</strong> — like flatMap. Use when your function itself returns a <code>CompletableFuture</code>, to avoid nesting.</p>
+      <p><strong>thenCombine</strong> — merges two <em>independent</em> CompletableFutures with a <code>BiFunction</code> once both finish.</p>
+      <div class="diagram flexrow">
+        <div class="node">CF&lt;A&gt;</div><span class="arrow">+</span><div class="node">CF&lt;B&gt;</div><span class="arrow">→</span><div class="node">thenCombine → CF&lt;C&gt;</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ROW 3: four more boxes -->
+  <div class="row row-4">
+    <div class="box c-green">
+      <h3>6. Combining many: allOf / anyOf</h3>
+      <table class="mini">
+        <tr><th></th><th>allOf</th><th>anyOf</th></tr>
+        <tr><td>Completes when</td><td>ALL finish</td><td>ANY ONE finishes</td></tr>
+        <tr><td>Returns</td><td>CF&lt;Void&gt;</td><td>CF&lt;Object&gt;</td></tr>
+        <tr><td>Getting results</td><td>join() each future separately</td><td>cast the single result</td></tr>
+      </table>
+    </div>
+
+    <div class="box c-orange">
+      <h3>7. Exception handling</h3>
+      <table class="mini">
+        <tr><th>Method</th><th>Runs on</th><th>Can change result?</th></tr>
+        <tr><td>exceptionally</td><td>failure only</td><td>Yes — supplies fallback</td></tr>
+        <tr><td>handle</td><td>success or failure</td><td>Yes — sees both</td></tr>
+        <tr><td>whenComplete</td><td>success or failure</td><td>No — side effect only</td></tr>
+      </table>
+      <p>Unhandled exceptions propagate down the chain and surface at <code>get()</code>/<code>join()</code>.</p>
+    </div>
+
+    <div class="box c-purple">
+      <h3>8. Async variants &amp; executors</h3>
+      <p><code>thenApply</code> may run on the thread that completed the previous stage (or the calling thread if already done). <code>thenApplyAsync</code> always hands off to <code>ForkJoinPool.commonPool()</code>, or a custom <code>Executor</code> if you pass one.</p>
+      <p><strong>Rule of thumb:</strong> pass your own <code>Executor</code> for blocking/I/O work — don't starve the shared common pool.</p>
+    </div>
+
+    <div class="box c-green">
+      <h3>9. get() vs join()</h3>
+      <table class="mini">
+        <tr><th></th><th>get()</th><th>join()</th></tr>
+        <tr><td>Exception type</td><td>Checked: ExecutionException</td><td>Unchecked: CompletionException</td></tr>
+        <tr><td>Must catch?</td><td>Yes (or declare throws)</td><td>No</td></tr>
+        <tr><td>Common in</td><td>Legacy Future-style code</td><td>Stream/lambda pipelines</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- ROW 4: pipeline flow / comparisons -->
+  <div class="row row-3">
+    <div class="box c-navy">
+      <h3>HOW A PIPELINE ACTUALLY RUNS</h3>
+      <ol class="steps">
+        <li>supplyAsync submits work to a thread pool</li>
+        <li>Calling thread returns immediately, unblocked</li>
+        <li>Background thread computes the result</li>
+        <li>thenApply/thenCompose stages run as each prior stage completes</li>
+        <li>An exception anywhere skips remaining "then" stages</li>
+        <li>exceptionally/handle intercepts and can recover</li>
+        <li>Final stage's value is retrieved via get()/join()</li>
+      </ol>
+    </div>
+
+    <div class="box c-blue">
+      <h3>Future vs CompletableFuture</h3>
+      <table class="mini">
+        <tr><th></th><th>Future</th><th>CompletableFuture</th></tr>
+        <tr><td>Chaining</td><td>No</td><td>Yes</td></tr>
+        <tr><td>Combining</td><td>No</td><td>Yes (thenCombine/allOf)</td></tr>
+        <tr><td>Exceptions</td><td>Only via get() try/catch</td><td>exceptionally/handle</td></tr>
+        <tr><td>Manual complete</td><td>No</td><td>complete(value)</td></tr>
+        <tr><td>Since</td><td>Java 5</td><td>Java 8</td></tr>
+      </table>
+    </div>
+
+    <div class="box c-purple">
+      <h3>thenApply vs thenCompose vs thenCombine</h3>
+      <table class="mini">
+        <tr><th></th><th>Input shape</th><th>Analogy</th></tr>
+        <tr><td>thenApply</td><td>Function&lt;T,R&gt;</td><td>map</td></tr>
+        <tr><td>thenCompose</td><td>Function&lt;T,CF&lt;R&gt;&gt;</td><td>flatMap</td></tr>
+        <tr><td>thenCombine</td><td>BiFunction of two CFs</td><td>zip</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- INTERVIEW QUESTION BANK -->
+  <div class="row row-1">
+    <div class="box c-orange full">
+      <h3>INTERVIEW QUESTION BANK <span class="tag">(grouped by topic)</span></h3>
+      <div class="qa-grid">
+        <div class="qa-cat">
+          <h4>Future basics</h4>
+          <table class="mini">
+            <tr><td>What is a Future?</td><td>A placeholder for the result of an async task that may not have finished yet.</td></tr>
+            <tr><td>How do you obtain one?</td><td>Submit a Callable to an ExecutorService via submit().</td></tr>
+            <tr><td>get() vs get(timeout)?</td><td>Blocks forever vs throws TimeoutException after the given wait.</td></tr>
+            <tr><td>How do you cancel a task?</td><td>cancel(true) interrupts if running; check isCancelled()/isDone().</td></tr>
+            <tr><td>Main limitations of Future?</td><td>No chaining, no combining, no callbacks, blocking-only, can't complete manually.</td></tr>
+          </table>
+        </div>
+        <div class="qa-cat">
+          <h4>Creating &amp; completing</h4>
+          <table class="mini">
+            <tr><td>supplyAsync vs runAsync?</td><td>supplyAsync returns a value (Supplier); runAsync returns Void (Runnable).</td></tr>
+            <tr><td>Default thread pool used?</td><td>ForkJoinPool.commonPool(), unless a custom Executor is supplied.</td></tr>
+            <tr><td>How to complete manually?</td><td>complete(value) or completeExceptionally(ex) from any thread.</td></tr>
+            <tr><td>What does completedFuture() do?</td><td>Creates an already-completed CompletableFuture with a given value.</td></tr>
+          </table>
+        </div>
+        <div class="qa-cat">
+          <h4>Chaining &amp; composing</h4>
+          <table class="mini">
+            <tr><td>thenApply vs thenAccept vs thenRun?</td><td>Transform-and-return, consume-only, or ignore-input-run-only.</td></tr>
+            <tr><td>thenApply vs thenApplyAsync?</td><td>Sync runs on the completing/calling thread; Async always hands off to a pool.</td></tr>
+            <tr><td>thenApply vs thenCompose?</td><td>Use thenCompose when the function itself returns a CompletableFuture, to avoid nesting (like flatMap vs map).</td></tr>
+            <tr><td>What does thenCombine do?</td><td>Merges results of two independent CompletableFutures once both complete.</td></tr>
+          </table>
+        </div>
+        <div class="qa-cat">
+          <h4>Combining many &amp; exceptions</h4>
+          <table class="mini">
+            <tr><td>allOf vs anyOf?</td><td>allOf waits for every future; anyOf completes as soon as one does.</td></tr>
+            <tr><td>How to collect allOf's results?</td><td>allOf itself returns Void — join() each original future afterward, or map+collect them.</td></tr>
+            <tr><td>exceptionally vs handle vs whenComplete?</td><td>exceptionally only reacts to failure; handle sees both outcomes and can transform the result; whenComplete is a side-effect callback that can't change the outcome.</td></tr>
+            <tr><td>What happens to an unhandled exception?</td><td>It propagates through the chain and is rethrown (wrapped) when get()/join() is called.</td></tr>
+          </table>
+        </div>
+        <div class="qa-cat">
+          <h4>Threading &amp; executors</h4>
+          <table class="mini">
+            <tr><td>Why avoid the common pool for I/O?</td><td>It's shared and sized to CPU cores; blocking I/O tasks can starve other CPU-bound work app-wide.</td></tr>
+            <tr><td>How do you force a stage onto a specific pool?</td><td>Pass the same custom Executor to every ...Async call in the chain.</td></tr>
+            <tr><td>get() vs join()?</td><td>get() throws checked ExecutionException; join() throws unchecked CompletionException, easier inside lambdas/streams.</td></tr>
+          </table>
+        </div>
+        <div class="qa-cat">
+          <h4>Real-world design</h4>
+          <table class="mini">
+            <tr><td>How do you add a timeout?</td><td>orTimeout(duration) or completeOnTimeout(fallback, duration) (Java 9+).</td></tr>
+            <tr><td>How do you run tasks truly in parallel?</td><td>Start all supplyAsync calls first, then combine — calling join() immediately after each one serializes them.</td></tr>
+            <tr><td>Is CompletableFuture good for CPU-bound work?</td><td>Yes by default via the common pool; for blocking I/O, supply a dedicated Executor instead.</td></tr>
+            <tr><td>When would you still use plain Future?</td><td>Simple fire-and-check-later tasks with no chaining/composition needs.</td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ROW 5: timeout / pitfalls / takeaways -->
+  <div class="row row-3">
+    <div class="box c-blue">
+      <h3>TIMEOUTS <span class="tag">(Java 9+)</span></h3>
+      <div class="diagram">
+        <pre style="font-size:.72rem; margin:0; white-space:pre-wrap;">cf.orTimeout(2, TimeUnit.SECONDS)
+  .exceptionally(ex -> fallbackValue);</pre>
+      </div>
+      <p><code>orTimeout</code> fails the future with <code>TimeoutException</code> if it isn't done in time. <code>completeOnTimeout</code> supplies a default value instead of failing.</p>
+    </div>
+
+    <div class="box c-red">
+      <h3>COMMON PITFALLS</h3>
+      <ul class="checklist">
+        <li>Calling join() right after each supplyAsync — kills parallelism</li>
+        <li>Forgetting exceptions swallow silently if never handled/checked</li>
+        <li>Blocking calls on the shared common pool</li>
+        <li>Confusing thenApply (sync) with thenApplyAsync (always async)</li>
+        <li>Nesting CompletableFutures instead of using thenCompose</li>
+      </ul>
+    </div>
+
+    <div class="box c-purple">
+      <h3>IMPORTANT TAKEAWAYS</h3>
+      <ul class="checklist">
+        <li>Future = result placeholder; CompletableFuture = composable pipeline</li>
+        <li>apply = map, compose = flatMap, combine = zip</li>
+        <li>Async suffix = definitely a new thread/pool</li>
+        <li>handle/exceptionally recover; whenComplete only observes</li>
+        <li>join() for lambdas, get() for checked-exception style code</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- BOTTOM -->
+  <div class="row row-2">
+    <div class="box c-green">
+      <h3>ONE SENTENCE TO REMEMBER</h3>
+      <p style="font-weight:700;">CompletableFuture turns a blocking Future into a composable, non-blocking pipeline — apply transforms, compose flattens nested futures, combine merges independent ones, and exceptionally/handle catch failures anywhere along the chain.</p>
+    </div>
+    <div class="box c-green">
+      <h3>QUICK FORMULA</h3>
+      <p style="font-weight:700;">Sync method (thenApply) → runs on completing/caller thread.<br>
+      Async method (thenApplyAsync) → always a pool thread.<br>
+      No suffix + no result = thenRun. No suffix + consumes = thenAccept. Returns a value = thenApply.</p>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>
